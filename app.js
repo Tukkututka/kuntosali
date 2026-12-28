@@ -2,7 +2,7 @@
 {
 const $=i=>document.getElementById(i), clone=o=>JSON.parse(JSON.stringify(o));
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=s=>{const n=parseFloat(String(s).replace(',','.').replace(/\s/g,''));return isFinite(n)?n:null};
+const num=s=>{const n=parseFloat(String(s).replace('−','-').replace(',','.').replace(/\s/g,''));return isFinite(n)?n:null};
 const f=(n,d=2)=>n==null?'–':(+n).toLocaleString('fi-FI',{maximumFractionDigits:d});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dstr=(t,o)=>new Date(t).toLocaleDateString('fi-FI',o||{weekday:'short',day:'numeric',month:'numeric'});
@@ -448,7 +448,7 @@ function bcCard(){
 const bcRead=()=>{const o={d:$('bd').value,k:num($('bk').value),m:{}};for(const i in BM){const v=num($('b-'+i).value);if(v!=null){if(i==='r')o.r=v;else o.m[i]=v}}return o};
 /** Mittauksen lomake. x = täytettävät arvot, old = muokattavan mittauksen päivä. */
 function bcSheet(x,old,note){
-  ctx={old};const inp=([i,n,ab,u,,,d],g)=>`<label>${n}${u?', '+u:''}${g<3&&ab!=='InBody Score'?`<small>${ab}</small>`:''}<input id="b-${i}" inputmode="decimal" value="${bodyVal(x,i)!=null?f(bodyVal(x,i),3).replace(/\s/g,''):''}"></label>`;
+  ctx={old};const inp=([i,n,ab,u,lo],g)=>`<label>${n}${u?', '+u:''}${(g<3&&ab!=='InBody Score')||g===7?`<small>${ab}</small>`:''}<input id="b-${i}" inputmode="${lo<0?'text':'decimal'}" value="${bodyVal(x,i)!=null?f(bodyVal(x,i),3).replace(/\s/g,''):''}"></label>`;
   open(old?'Muokkaa mittausta':'Lisää mittaus',`${note?`<p class="tip"><span>${h(note)}</span></p>`:''}${est?.img&&!old?`<label class="btn w pickb">Lue arvot raportin kuvasta<input type="file" id="bi" accept="image/*"></label><p class="m">Kuva lähetetään Claudelle lukemista varten. Sitä ei tallenneta sovellukseen. Peitä nimesi, jos et halua lähettää sitä.</p>`:''}
   <p>Täytä ne arvot, jotka raportissasi on. Vain päivä ja paino ovat pakollisia.</p><div class="g2"><label>Päivä<input id="bd" type="date" max="${today()}" value="${h(x.d||today())}"></label><label>Paino, kg<input id="bk" inputmode="decimal" value="${x.k!=null?f(x.k):''}"></label></div>
   ${BCG.map(([g,l],i)=>{const has=l.some(z=>bodyVal(x,z[0])!=null),b=`<div class="g2 bcg">${l.map(z=>inp(z,i)).join('')}</div>`;return i?`<details ${has?'open':''}><summary>${g}</summary>${b}</details>`:`<h3 style="margin:16px 0 8px">${g}</h3>${b}`}).join('')}
