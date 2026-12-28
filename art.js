@@ -23,8 +23,8 @@ function blendFace(img){
   const R=[[0,[22,11,9]],[.35,[66,31,22]],[.7,[150,76,46]],[1,[226,142,92]],[1.5,[255,208,160]]];
   const ramp=t=>{t=Math.max(0,Math.min(1.5,t));let k=1;while(R[k][0]<t&&k<R.length-1)k++;const [a,A]=R[k-1],[b,B]=R[k];return A.map((z,i)=>mix(z,B[i],(t-a)/(b-a)))};
   FCH=make((r,gg,b,u,v,q)=>{const t=lum(r,gg,b)/sl,li=1.02+.22*v-.36*q*q,z=ramp(t*li);return[mix(z[0],r*li*.8,.14),mix(z[1],gg*li*.6,.14),mix(z[2],b*li*.5,.14),1-ss(.7,.98,q)]});
-  // animaation iho #d9bfb2
-  const T=[217,191,178];
+  // animaation iho #a5806e, kasvot hieman vaaleammat
+  const T=[182,143,123];
   FCA=make((r,gg,b,u,v,q)=>{const l=lum(r,gg,b),e=ss(.45,.9,q);return[[r,0],[gg,1],[b,2]].map(([z,i])=>{const n=mix(l,z,.75-.55*e)*T[i]/mix(sl,skin[i],.75-.55*e);return Math.max(0,Math.min(255,(n-128)*1.08+128))}).concat(1-ss(.66,.94,q))});
 }
 const faceImg=(x,y,rx,ry,g=0,src=FCH)=>`<g transform="translate(${x} ${y}) rotate(${g})"><image class="fc" href="${src}" x="${-rx}" y="${-ry}" width="${2*rx}" height="${2*ry}" preserveAspectRatio="none"/></g>`;

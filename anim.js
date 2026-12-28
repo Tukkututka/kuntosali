@@ -4,7 +4,7 @@
    r/r2 jalkaterän kierto. Etukuva (v:'f'): sy, hy, e, w, k, f puolikkaan etäisyyksinä keskilinjasta. */
 const AN={};
 {
-const st={h:[108,88.500],t:2,f:[110,172]},hang={wr:[0,55]},sit={h:[90,130],t:-4,f:[134,172]};
+const st={h:[108,88.5],t:2,f:[110,172]},hang={wr:[0,55]},sit={h:[90,130],t:-4,f:[134,172]};
 const A=(id,o,...k)=>{AN[id]={...o,k}};
 const V={n:['Nosta','Laske'],p:['Ponnista ylös','Laskeudu'],t:['Työnnä','Palauta'],v:['Vedä','Palauta'],o:['Ojenna','Palauta'],k:['Koukista','Palauta'],r:['Rutista','Palauta'],a:['Avaa','Palauta'],y:['Purista yhteen','Avaa']};
 /* Jalat */
@@ -84,7 +84,7 @@ A('wrc',{p:['seat','dbw'],c:1,s:['Koukista ranne','Laske']},wA,wB);A('cwrc',{p:[
 A('sqz',{p:['tow'],c:1,hold:1,s:['Purista','Hellitä']},{...st,a:[14,92]},{...st,a:[16,96]});
 A('hang',{p:['hbar112,-18'],hold:1,c:1,s:['Roiku ja pidä ote','Hengitä rauhassa']},{h:[107,88],t:1,l:[2,-6],r:40,w:[112,-18]},{h:[107,86],t:2,l:[3,-6],r:40,w:[112,-18]});
 /* Pohkeet */
-const caA={h:[108,82.500],t:2,f:[110,166],r:-16},caB={h:[108,72.500],t:1,f:[110,156],r:34},cab=x=>[{...caA,...x},{...caB,...x}];
+const caA={h:[108,82.5],t:2,f:[110,166],r:-16},caB={h:[108,72.5],t:1,f:[110,156],r:34},cab=x=>[{...caA,...x},{...caB,...x}];
 A('scalf',{p:['stp','padS'],c:1,s:V.n},...cab({wr:[13,4]}));A('smcalf',{p:['rail106','stp','barB'],c:1,s:V.n},...cab({a:[-38,146]}));A('dcalf',{p:['stp','db'],c:1,s:V.n},...cab(hang));
 A('bwcalf',{p:['stp'],c:1,s:V.n},{...caA,...hang,l2:[12,-62],r2:30},{...caB,...hang,l2:[12,-62],r2:30});
 A('secalf',{p:['seat','stp2','padK'],c:1,s:V.n},{h:[90,128],t:-2,f:[132,166],r:-16,wr:[34,40]},{h:[90,128],t:-2,f:[132,155],r:32,wr:[34,34]});
@@ -95,8 +95,8 @@ A('crun',{p:[],c:1,s:V.r},{h:[118,166],t:-90,f:[162,172],wr:[24,-9],eb:-1},{h:[1
 A('legr',{p:['hbar112,-18'],c:1,s:V.n},{h:[107,88],t:1,l:[0,-4],r:35,w:[112,-18]},{h:[104,87],t:-8,l:[96,86],r:20,w:[112,-18]});
 A('dead',{p:[],c:0,s:['Palauta','Ojenna vastakkaiset']},{h:[124,166],t:-90,l:[176,92],l2:[180,96],r:-60,r2:-60,a:[180,180],a2:[184,184]},{h:[124,166],t:-90,l:[98,94],l2:[180,96],r:-60,r2:-60,a:[180,180],a2:[262,262]});
 const plk={h:[112,154],t:84,f:[30,165],r:62,a:[0,92]};
-A('plank',{p:[],hold:1,c:1,s:['Pidä suora linja','Hengitä rauhassa']},plk,{...plk,h:[112,152.500]});
-A('splank',{p:[],hold:1,c:1,s:['Pidä suora linja','Hengitä rauhassa']},{...plk,f:[30,170],r:0,a2:[180,180]},{...plk,h:[112,152.500],f:[30,170],r:0,a2:[180,180]});
+A('plank',{p:[],hold:1,c:1,s:['Pidä suora linja','Hengitä rauhassa']},plk,{...plk,h:[112,152.5]});
+A('splank',{p:[],hold:1,c:1,s:['Pidä suora linja','Hengitä rauhassa']},{...plk,f:[30,170],r:0,a2:[180,180]},{...plk,h:[112,152.5],f:[30,170],r:0,a2:[180,180]});
 A('cope',{p:['box8,146,44'],hold:1,c:1,s:['Paina jalkaa penkkiin','Hengitä rauhassa']},{h:[112,146],t:92,f:[30,138],r:0,f2:[34,158],r2:0,a:[0,92],a2:[180,180]},{h:[112,143],t:94,f:[30,138],r:0,f2:[34,152],r2:0,a:[0,92],a2:[180,180]});
 A('wheel',{p:['whl'],c:0,s:V.v},{h:[80,132],t:68,f:[30,171],r:90,w:[128,163]},{h:[104,150],t:84,f:[30,171],r:90,w:[202,163]});
 A('pallof',{p:['cab14,78'],c:1,s:V.t},{...st,f:[118,172],f2:[98,172],wr:[15,26]},{...st,f:[118,172],f2:[98,172],wr:[53,14]});
@@ -127,20 +127,74 @@ const mix=(a,b,u)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*u):typeof a==='numbe
 const N=x=>Math.round(x*10)/10;
 /** Kapeneva raaja kahden nivelen välille. */
 const limb=(a,b,ra,rb,c)=>{const g=Math.atan2(b[1]-a[1],b[0]-a[0]),x=Math.sin(g),y=-Math.cos(g);return`<path d="M${N(a[0]+x*ra)} ${N(a[1]+y*ra)}L${N(b[0]+x*rb)} ${N(b[1]+y*rb)}A${rb} ${rb} 0 0 1 ${N(b[0]-x*rb)} ${N(b[1]-y*rb)}L${N(a[0]-x*ra)} ${N(a[1]-y*ra)}A${ra} ${ra} 0 0 1 ${N(a[0]+x*ra)} ${N(a[1]+y*ra)}Z" fill="${c}"/>`};
-/** Lihas raajan toisella reunalla: s=1/-1 puoli, u0-u1 osuus raajasta. */
-const mus=(a,b,s,off,u0,u1,w,v)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*s*off,ny=dx/d*s*off,p=u=>[a[0]+dx*u+nx,a[1]+dy*u+ny],m=[(p(u0)[0]+p(u1)[0])/2+nx*.35,(p(u0)[1]+p(u1)[1])/2+ny*.35];
-  return`<path d="M${p(u0).map(N)}Q${m.map(N)} ${p(u1).map(N)}" fill="none" stroke="var(--b2)" stroke-width="${w}" stroke-linecap="round" opacity="${N(v*100)/100}"/>`};
-const PR={
-  plate:p=>`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="20" fill="#0f4296"/><circle cx="${N(p[0])}" cy="${N(p[1])}" r="18" fill="#185bc9"/><circle cx="${N(p[0])}" cy="${N(p[1])}" r="9" fill="#0f4296"/><circle cx="${N(p[0])}" cy="${N(p[1])}" r="4.500" fill="#e6e6e2"/>`,
-  db:(p,g=0,z=1)=>`<g transform="translate(${N(p[0])} ${N(p[1])}) rotate(${N(g)}) scale(${z})"><rect x="-14" y="-6.500" width="9" height="13" rx="2.500" fill="var(--pr)"/><rect x="5" y="-6.500" width="9" height="13" rx="2.500" fill="var(--pr)"/><rect x="-6" y="-2" width="12" height="4" fill="var(--st)"/></g>`,
-  kb:(p,g)=>`<g transform="translate(${N(p[0])} ${N(p[1])}) rotate(${N(g)})"><path d="M-5 9C-9 -3 9 -3 5 9" fill="none" stroke="var(--pr)" stroke-width="3.500"/><circle cy="15" r="9.500" fill="var(--pr)"/></g>`
+/* Hahmon osat omassa koordinaatistossaan: y raajaa pitkin alaspäin, x hahmon eteen. Muodot ovat vakioita, vain muunnos vaihtuu. */
+const SK='url(#aSk)',SF='url(#aSf)';
+const Z={
+  th:'M-10 -4C-13.5 7 -12.5 19 -9 29C-7.8 34 -7 38 -6.8 43L6.8 43C7.6 38 9.5 32 11 24C13.2 13 12.2 3 9 -6Z',
+  sh:'M-6.8 -2C-10.6 7 -11 15 -7.6 24C-5.4 31 -4.2 37 -4 43L4 43C4.2 34 5.6 24 6.8 14C7.3 7 7 2 6.8 -2Z',
+  ua:'M-6.3 -2C-8.6 6 -8.2 14 -5.8 22C-5.1 25 -4.9 27 -4.7 29L4.7 29C5.6 25 7.7 17 7.4 11C7.2 5 6.6 1 6 -3Z',
+  fa:'M-4.8 -1.5C-6.8 5 -6.2 11 -4.2 19C-3.3 23 -2.9 26 -2.9 28L2.9 28C3.1 24 4.2 16 5.7 9C6.2 5 5.2 1 4.7 -1.5Z',
+  ha:'M-3 -5.5C-4.8 -3 -5 2.5 -3 4.800C-.5 6.5 4 5.6 4.9 2.600C5.6 -.5 4.6 -4 2.9 -5.5Z',
+  st:'M-11 -6C-14.6 3 -14.3 11 -13 17.5Q0 20 12.8 16.5C13.9 8 12.3 0 9.5 -7Z',
+  to:'M-5 -57C-9 -54 -13.5 -48 -14 -39C-14 -30 -9.5 -23 -8.5 -16C-8.5 -10 -13 -6 -13 2C-12.5 7 -8 9 -3 9L6 8C9 4 9.2 -3 8.8 -10C8.8 -18 9.8 -23 11.2 -29C14 -34 14.5 -41 11 -47C8.5 -51 5.5 -53 4.5 -57Z',
+  bs:'M-8.9 -11C-10.5 -7 -13.9 -5 -13.8 2C-13.3 8 -8 10 -3 10L6.5 9C9.6 4 9.9 -4 9.3 -10Q0 -8 -8.9 -11Z',
+  de:'M-7.8 2C-9 -6 -2.5 -10 3 -9C9 -7.5 9.5 0 7 6C5 10.5 1.5 13 -.5 13C-4 11 -7.3 7 -7.8 2Z',
+  hd:'M-2 -12.5C5 -13 9.5 -9 9.8 -4C10 -2.5 10.4 -1.6 11.9 1C12.1 2 11 2.4 10.2 2.600C10.6 4 10.4 5 9.6 6C9.6 8.8 8 10.8 5.5 10.800C3 10.8 1 10 -1 8.5L-8 8.5C-11 4 -11.5 -3 -9.5 -7C-8 -10.5 -5 -12.3 -2 -12.5Z',
+  hr:'M-2 -13.400C4 -14.2 9.2 -10.8 9.8 -6.200C6.5 -7.6 3 -7.8 1.4 -5C.4 -3 .8 -1 -.8 0L-2.4 3C-4 5.5 -8 8 -9.5 6C-12.3 1 -12.3 -5 -9.7 -8.700C-7.7 -11.7 -5 -13.1 -2 -13.400Z',
+  fth:'M-8.5 -4C-9.5 9 -7.6 28 -6.3 43L6.3 43C8.6 34 12.2 18 10 -4Z',
+  fsh:'M-6.2 -2C-8.4 8 -7.8 16 -5.2 26C-4.1 33 -3.7 38 -3.7 43L3.7 43C3.9 36 5.3 28 7.3 18C8.9 10 7.8 4 6.2 -2Z',
+  fst:'M-9.5 -7C-10.5 3 -10 11 -9.2 17.5Q1 20 12.3 16.5C13 8 12 0 10.5 -7Z'
 };
-const box=(x,y,w,h,c='var(--mc)',r=4)=>`<rect x="${N(x)}" y="${N(y)}" width="${N(w)}" height="${N(h)}" rx="${r}" fill="${c}"/>`;
-const ln=(a,b,w=3,c='var(--st)')=>`<path d="M${a.map(N)}L${b.map(N)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
-const padC=(p,r=7)=>`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="${r}" fill="var(--pr)"/>`;
-const stack=(x,y,u)=>{const l=x<120?0:222;return box(l,-30,18,210,'var(--mc)',3)+(y<0?ln([x,y-4],[l+9,y-4],6,'var(--mc)'):'')+box(l+3,128-u*26,12,26,'var(--pr)',2)+`<circle cx="${N(x)}" cy="${N(y)}" r="5" fill="var(--st)"/>`};
+/* Lihakset samoissa koordinaatistoissa */
+const Y={
+  Etureidet:'M3 3C10.5 5 12.6 16 9.9 27C8.8 33 7 37.5 5 38.5C3 30 1.3 16 3 3Z',Takareidet:'M-4 4C-11 7 -12 18 -8.5 29C-7.3 34 -6.2 38 -4.6 40C-2.8 30 -1.8 16 -4 4Z',Lähentäjät:'M-1 4C3.5 12 3.5 22 0 31C-2.8 22 -3.3 12 -1 4Z',
+  Pohkeet:'M-3 2C-9.7 6 -10.4 15 -6.7 23.5C-5 27.5 -3 30 -2 30C-.6 20 -.3 10 -3 2Z',
+  Hauikset:'M1.5 5C7.2 6.5 8.2 15 4.8 23C2.6 25 1 22.5 .8 18C.6 13 .4 9 1.5 5Z',Ojentajat:'M-1.5 3C-7.9 5.5 -8.4 14 -5.3 23C-3 25 -1.3 21.5 -1.1 16C-.9 11 -.6 6 -1.5 3Z',Kyynärvarret:'M.5 1C5.7 2 5.9 10 3.2 18C1 21 -1.5 20 -3.2 17C-5.8 10 -5.2 3 -3 1Z',
+  Olkapäät:'M-3 -7.5C2 -10 8.5 -7 8.6 -1C8.6 5 4.5 11 .5 12.5C-2.5 8 -4 0 -3 -7.5Z',Takaolkapäät:'M-3 -7.800C-8 -6 -8.6 1 -6.6 5.5C-5 8.5 -3 10.5 -1 11.5C-3 6 -3.8 0 -3 -7.800Z',
+  Rinta:'M3 -47.5C9.5 -49.5 14 -43 13.5 -37C13 -31.5 8 -28.5 3 -30C.8 -36 .8 -43 3 -47.5Z',Vatsa:'M4.5 -27.5C8.2 -28 9.7 -25 9.1 -20C8.2 -13 8.3 -6 7.2 1C5 3 3.5 0 3.4 -4C3 -12 3 -20 4.5 -27.5Z',
+  Selkä:'M-3 -43.5C-10 -45 -13.5 -38.5 -13 -32C-11.5 -25 -8.3 -20 -5 -14.5C-.8 -22 1.2 -34 -3 -43.5Z',Epäkkäät:'M-4 -56.5C-8 -53.5 -12.3 -49 -13 -43C-9 -42.5 -4 -45.5 .5 -50C.5 -53 -1 -55.5 -1.5 -57Z',Alaselkä:'M-4.5 -21C-8.3 -18 -8.8 -12 -8.6 -7C-5 -4.5 -2.8 -8 -2.3 -12Z',Pakarat:'M-4 -8.5C-12.5 -9.5 -15 -1 -13 4C-10.5 9.5 -3 9.5 1 5C3 0 1 -6.5 -4 -8.5Z'
+};
+const YF={Etureidet:'M1.5 6C6 5 10.5 9 10 19C9.3 28 7.3 35 5.8 37C3.5 38 2.8 33 1.5 33C-.5 35 -2.5 39.5 -4.5 37.5C-6.5 33 -4.5 25 -3 18C-2.3 12 -1 7.5 1.5 6Z',Lähentäjät:'M-7.8 1C-8.3 11 -7.2 19 -5.6 26C-3.3 19 -2.6 8 -4 0Z',
+  Rinta:'M1.3 4C7 1 14 1.5 17.5 6C19.5 12 16 18.5 11 20C7 21 3 19.5 1.3 16.5Z',Vatsa:'M1 23H7.800V29H1ZM1 30.5H7.600V36.5H1ZM1 38H7L5.5 46L1 47.5Z',Epäkkäät:'M3 -8C6 -4.5 12 -4 16.5 -3C12 0 7 1.5 2.5 1.5Z',Pakarat:'M2 38C10 36 17 40 16 48C13 53 5 53 2 50Z'};
+const g1=(x,y,g)=>`<g transform="translate(${N(x)} ${N(y)}) rotate(${N(g)})">`;
+/** Osa nivelestä a niveleen b. L on muodon oma pituus, w=-1 peilaa. */
+const part=(a,b,L,html,w=1)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01,k=Math.max(.2,d/L),n=x=>Math.round(x*1e3)/1e3;return`<g transform="matrix(${n(dy/d*w)} ${n(-dx/d*w)} ${n(dx/d*k)} ${n(dy/d*k)} ${N(a[0])} ${N(a[1])})">${html}</g>`};
+const ci=(r,f)=>`<circle r="${r}" fill="${f}"/>`;
+const pt=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+/** Lihas: levossa haalea ääriviiva, työssä hehkuva. */
+const glow=(d,z)=>z?`<path d="${d}" fill="none" stroke="#ff5a22" stroke-width="5" stroke-linejoin="round" opacity="${N(z*30)/100}"/><path d="${d}" fill="url(#${z>.6?'aHot':'aHot2'})" opacity="${N(Math.min(1,z*(z>.6?1.05:1.5))*100)/100}"/>`:'';
+const rest0=d=>`<path d="${d}" fill="#2a130c" opacity=".2"/>`;
+const PR={
+  plate:p=>`<g transform="translate(${N(p[0])} ${N(p[1])})"><circle r="20" fill="#0c2f73"/><circle r="19" fill="url(#aPl)"/><circle r="14.5" fill="none" stroke="#0c2f73" stroke-width="1.2" opacity=".7"/><circle r="8" fill="#0d3580"/><circle r="5" fill="url(#aMetR)"/><path d="M-13 -11.5A17.5 17.5 0 0 1 4 -17" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></g>`,
+  db:(p,g=0,z=1)=>`<g transform="translate(${N(p[0])} ${N(p[1])}) rotate(${N(g)}) scale(${z})"><rect x="-7" y="-2" width="14" height="4" fill="url(#aMet)"/>${[-15,5.5].map(x=>`<rect x="${x}" y="-7.5" width="9.5" height="15" rx="2.5" fill="url(#aRub)"/><path d="M${x+2} -5.5V5.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".3"/>`).join('')}</g>`,
+  kb:(p,g)=>`<g transform="translate(${N(p[0])} ${N(p[1])}) rotate(${N(g)})"><path d="M-5 9C-9 -3 9 -3 5 9" fill="none" stroke="#b9a69c" stroke-width="3.5"/><circle cy="15.5" r="10" fill="url(#aRubR)"/><circle cy="16" r="4" fill="none" stroke="#ff8a3d" stroke-width="1.2"/></g>`
+};
+const PA={'var(--mc)':'url(#aMet)','var(--pr)':'url(#aPad)'};
+const box=(x,y,w,h,c='var(--mc)',r=4)=>`<rect x="${N(x)}" y="${N(y)}" width="${N(w)}" height="${N(h)}" rx="${Math.min(r,w/2,h/2)}" fill="${PA[c]||c}"/>`+(c==='var(--pr)'&&w>h*1.5?`<path d="M${N(x+3)} ${N(y+1.5)}H${N(x+w-3)}" stroke="#ffb48a" stroke-width="1" stroke-linecap="round" opacity=".45"/>`:'');
+const ln=(a,b,w=3,c='var(--st)')=>{const d=`M${a.map(N)}L${b.map(N)}`;return`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`+(w>3.5?`<path d="${d}" stroke="#ffd9c2" stroke-width="${N(w*.22)}" stroke-linecap="round" fill="none" opacity=".35"/>`:'')};
+const padC=(p,r=7)=>`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="${r}" fill="url(#aRubR)"/>`;
+const stack=(x,y,u)=>{const l=x<120?0:222,Y0=128-u*26;let pl='';for(let i=0;i<4;i++)pl+=box(l+3,Y0+i*6.5,12,5.5,'url(#aRub)',1.5)+(i?'':'');for(let i=0;i<4;i++)pl+=box(l+3,154+i*6.5,12,5.5,'url(#aRub)',1.5);
+  return box(l,-30,18,212,'var(--mc)',3)+box(l+2,-26,14,204,'#1d110e',2)+`<path d="M${l+9} -26V${N(Y0)}" stroke="#c0a498" stroke-width="1"/>`+pl+(y<0?ln([x,y-4],[l+9,y-4],6,'var(--mc)'):'')+`<circle cx="${N(x)}" cy="${N(y)}" r="5.5" fill="url(#aMetR)"/><circle cx="${N(x)}" cy="${N(y)}" r="1.8" fill="#2a1a15"/>`};
+const shoe=(p,g,far)=>g1(p[0],p[1],g)+`<path d="M-5.5 -5C-8 0 -8.3 4 -7.5 6.5H20C20.3 3 16.5 2 12.5 .5C9 -1 7 -3.5 5 -5.5Z" fill="${far?'#2c1c18':'url(#aShoe)'}"/><path d="M-7.7 6H20.200C21 8.2 20 8.8 18 8.800H-6C-8 8.8 -8.2 7.5 -7.7 6Z" fill="${far?'#6b5148':'#f3e4da'}"/>${far?'':'<path d="M5.5 -1.5L9 1.800M8.5 -.6L12 2.3" stroke="#f3e4da" stroke-width="1" stroke-linecap="round"/>'}</g>`;
+/** Pää sivulta. Omien kasvojen kanssa piirretään vain pään pohja. */
+const headS=(p,g)=>FCA?'':g1(p[0],p[1],g)+pt(Z.hd,SK)+pt(Z.hr,'url(#aHair)')+'<ellipse cx="-1.2" cy="1.5" rx="1.9" ry="2.7" fill="#8a5a47"/><ellipse cx="7.3" cy="-1.8" rx=".9" ry="1.2" fill="#24120d"/><path d="M5.5 -4.600L8.7 -4.800M7.4 5.600L9.7 5.3" stroke="#3a2018" stroke-width=".9" stroke-linecap="round"/></g>';
+const headF=(x,y)=>FCA?'':g1(x,y,0)+'<ellipse cx="-8.6" cy=".5" rx="1.7" ry="2.7" fill="#8a5a47"/><ellipse cx="8.6" cy=".5" rx="1.7" ry="2.7" fill="#8a5a47"/>'+pt('M-8.5 -3C-8.5 -10 -5 -12.5 0 -12.5C5 -12.5 8.5 -10 8.5 -3C8.5 4 6 11.5 0 12C-6 11.5 -8.5 4 -8.5 -3Z',SK)+pt('M-9 -1.5C-10.3 -11 -5 -14.2 0 -14.200C5 -14.2 10.3 -11 9 -1.5C8.2 -5 6.5 -7.5 3 -7.300C0 -7.2 -3 -8.2 -5.5 -7C-7.5 -6 -8.2 -4 -9 -1.5Z','url(#aHair)')+'<ellipse cx="-3.3" cy="-.3" rx="1" ry="1.2" fill="#24120d"/><ellipse cx="3.3" cy="-.3" rx="1" ry="1.2" fill="#24120d"/><path d="M-5 -3H-2M2 -3H5M-2.2 7Q0 8 2.2 7M0 1.5L-.8 3.800H.6" stroke="#3a2018" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>';
+const shade=(x,r=48)=>`<ellipse cx="${N(x)}" cy="181" rx="${N(r)}" ry="4" fill="#000" opacity=".38"/>`;
+/** Viimeksi piirretyn kuvan nivelet liikerataa varten. */
+let JP={};
+/** Liikerata: katkoviiva sille nivelelle, joka liikkuu eniten, ja nuoli työvaiheen suuntaan. */
+function trail(an){
+  if(an._tr!=null)return an._tr;if(an.hold||an.alt)return an._tr='';
+  const ps=[];for(let i=0;i<=12;i++){frameRaw(an,i/12,{},0);ps.push(JP)}
+  const len=k=>!ps[0][k]?0:ps.reduce((a,p,i)=>i&&p[k]?a+Math.hypot(p[k][0]-ps[i-1][k][0],p[k][1]-ps[i-1][k][1]):a,0),ks=Object.keys(ps[0]),h=len('w')>14?'w':len('h')>14?'h':ks.sort((a,b)=>len(b)-len(a))[0];
+  if(!h||len(h)<9)return an._tr='';
+  let q=ps.map(p=>p[h]);if(!an.c)q=q.slice().reverse();
+  const one=q=>{const e=q[q.length-1],b=q[q.length-3],g=Math.atan2(e[1]-b[1],e[0]-b[0])/Rd;return`<path d="M${q.map(x=>x.map(N)).join('L')}" fill="none" stroke="#ffe0c4" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round" opacity=".6"/>`+g1(e[0],e[1],g)+'<path d="M-4 -4L2 0L-4 4" fill="none" stroke="#ffe0c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></g>'};
+  return an._tr=one(q)+(an.v==='f'&&!an.k[0].wl&&!an.k[0].kl?one(q.map(p=>[240-p[0],p[1]])):'');
+}
 /** Yksi kuva animaatiosta. q 0..1 = kohta avainkuvien välillä, act = lihasten korostus. */
-function frameSvg(an,q,w,act){
+const frameSvg=(an,q,w,act)=>{const t=trail(an);return frameRaw(an,q,w,act)+t};
+function frameRaw(an,q,w,act){
   const n=an.k.length-1,i=Math.min(n-1,Math.floor(q*n)),u=q*n-i,a=an.k[i],b=an.k[i+1],o={};
   for(const k in a)o[k]=k in b?mix(a[k],b[k],u):a[k];
   return an.v==='f'?frontSvg(an,o,w,act,q):sideSvg(an,o,w,act,q);
@@ -158,7 +212,7 @@ function sideSvg(an,o,w,act,q){
   for(const s of an.p){
     const m=s.match(/^([a-zA-Z]+?)(\d.*|-\d.*)?$/),t=/^(padU2|stp2)$/.test(s)?s:m[1],v=(m[2]||'').split(',').map(Number);
     if(t==='bar')top+=PR.plate(hand);
-    else if(t==='barB'){const p=[S[0]-13*tn[0]+3*tn[1],S[1]-13*tn[1]-4*tn[0]];back+=PR.plate(p);top+=padC(p,4.500)}
+    else if(t==='barB'){const p=[S[0]-13*tn[0]+3*tn[1],S[1]-13*tn[1]-4*tn[0]];back+=PR.plate(p);top+=padC(p,4.5)}
     else if(t==='barH')top+=PR.plate([H[0]+tn[0]*0+4,H[1]-17]);
     else if(t==='dbH')top+=PR.db([H[0]+4,H[1]-17]);
     else if(t==='padH')top+=box(H[0]-9,H[1]-22,26,11,'var(--pr)',5);
@@ -191,39 +245,31 @@ function sideSvg(an,o,w,act,q){
     else if(t==='hyper')back+=ln([84,150],[106,128],13,'var(--pr)')+ln([98,138],[116,178],6,'var(--mc)')+ln([40,178],[130,178],6,'var(--mc)')+padC([54,152])+ln([36,176],[66,172],6,'var(--mc)');
     else if(t==='dipb')back+=box(96,79,46,6,'var(--st)',3)+box(130,84,6,96);
     else if(t==='plat')back+=box(K[0]-34,Math.max(K[1],F[1])+6,46,8,'var(--pr)')+box(176,-30,8,210)+ln([K[0]+10,Math.max(K[1],F[1])+10],[178,Math.max(K[1],F[1])+10],5);
-    else if(t==='hbar'){back+=v[1]<0?box(v[0]+44,-30,7,210)+ln([v[0],v[1]],[v[0]+46,v[1]],5):box(v[0]-30,v[1]-6,6,186-v[1])+ln([v[0]-28,v[1]],[v[0],v[1]],5);top+=`<circle cx="${v[0]}" cy="${v[1]}" r="5.500" fill="var(--st)"/>`}
+    else if(t==='hbar'){back+=v[1]<0?box(v[0]+44,-30,7,210)+ln([v[0],v[1]],[v[0]+46,v[1]],5):box(v[0]-30,v[1]-6,6,186-v[1])+ln([v[0]-28,v[1]],[v[0],v[1]],5);top+=`<circle cx="${v[0]}" cy="${v[1]}" r="5.5" fill="var(--st)"/>`}
     else if(t==='foot')back+=ln([150,134],[150,168],7,'var(--mc)');
     else if(t==='bandf')top+=ln([F[0]+4,F[1]+6],hand,3,'var(--bl)');
     else if(t==='tow')top+=ln([hand[0]-5,hand[1]+(an.hold?-10:0)],[hand[0]+7,hand[1]+(an.hold?10:2)],7,'var(--bl)');
     else if(t==='whl')top+=`<circle cx="${N(W[0])}" cy="${N(W[1]+4)}" r="13" fill="none" stroke="var(--pr)" stroke-width="6"/>`;
   }
-  const v=m=>(w[m]||0)*(w[m]===1?1:.55)*act;
-  const M=(m,s)=>v(m)?s(v(m)):'';
-  const torso=`<path d="M${T(-.1,-9)}C${T(.2,-13)} ${T(.4,-9)} ${T(.72,-13)}C${T(.95,-15)} ${T(1.12,-8)} ${T(1.1,1)}C${T(1.08,11)} ${T(.9,15)} ${T(.7,13)}C${T(.45,9)} ${T(.25,11)} ${T(-.1,9)}Z" fill="${near}"/>`;
-  const shorts=limb(H,[H[0]+(K[0]-H[0])*.5,H[1]+(K[1]-H[1])*.5],12.5,11,'var(--sh)')+`<path d="M${T(-.12,-10)}L${T(.2,-11.5)}L${T(.2,10.5)}L${T(-.12,10)}Z" fill="var(--sh)"/>`;
-  const single=!(o.l2||o.f2);
-  return back+`<g>`+limb(S,E2,7,5.5,far)+limb(E2,W2,5.5,4,far)+(single?'':limb(H,K2,11,7.5,far)+limb(K2,F2,7.5,4.5,far)+foot(F2,o.r2,far))+
-  limb(nk,hd,6,6,near)+`<circle cx="${N(hd[0])}" cy="${N(hd[1])}" r="11" fill="${near}"/>`+fcAt(hd,Math.atan2(hd[0]-S[0],S[1]-hd[1])/Rd,1)+torso+
-  M('Selkä',z=>`<path d="M${T(.38,-7)}Q${T(.65,-12.5)} ${T(.9,-8)}" stroke="var(--b2)" stroke-width="8" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
-  M('Epäkkäät',z=>`<path d="M${T(.86,-9)}Q${T(1.02,-9)} ${T(1.16,-3)}" stroke="var(--b2)" stroke-width="6" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
-  M('Alaselkä',z=>`<path d="M${T(.16,-8)}Q${T(.28,-9)} ${T(.42,-7)}" stroke="var(--b2)" stroke-width="7" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
-  M('Rinta',z=>`<path d="M${T(.62,8)}Q${T(.76,11)} ${T(.92,8)}" stroke="var(--b2)" stroke-width="8" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
-  M('Vatsa',z=>`<path d="M${T(.2,7)}Q${T(.36,7.5)} ${T(.54,8)}" stroke="var(--b2)" stroke-width="7" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
-  limb(H,K,12,8,near)+limb(K,F,8,4.8,near)+foot(F,o.r,'var(--sh)')+shorts+
-  M('Etureidet',z=>mus(H,K,-1,5,.42,.86,7,z))+M('Takareidet',z=>mus(H,K,1,5,.4,.84,7,z))+M('Lähentäjät',z=>mus(H,K,1,0,.42,.7,5,z))+M('Pohkeet',z=>mus(K,F,1,3.2,.14,.5,7,z))+
-  M('Pakarat',z=>`<ellipse cx="${T(-.02,-7)[0]}" cy="${T(-.02,-7)[1]}" rx="7" ry="8.500" fill="var(--b2)" opacity="${z}"/>`)+
-  mid+(['bar','barB','barH'].some(x=>an.p.includes(x))?top:'')+
-  limb(S,E,8.2,6,near)+limb(E,W,6,4.2,near)+`<circle cx="${N(W[0])}" cy="${N(W[1])}" r="4.800" fill="${near}"/>`+(o.q!=null?limb(W,hand,4,3.5,near):'')+
-  M('Olkapäät',z=>`<circle cx="${N(S[0])}" cy="${N(S[1])}" r="7" fill="var(--b2)" opacity="${z}"/>`)+M('Takaolkapäät',z=>`<circle cx="${N(S[0]-tn[0]*4)}" cy="${N(S[1]-tn[1]*4)}" r="5.500" fill="var(--b2)" opacity="${z}"/>`)+
-  M('Hauikset',z=>mus(S,E,-1,2.8,.35,.85,5.5,z))+M('Ojentajat',z=>mus(S,E,1,2.8,.3,.85,5.5,z))+M('Kyynärvarret',z=>mus(E,W,-1,.8,.15,.6,5.5,z))+
-  (['bar','barB','barH'].some(x=>an.p.includes(x))?'':top)+`</g>`;
+  const v=m=>(w[m]||0)*(w[m]===1?1:.55)*act,gl=(...l)=>l.map(m=>glow(Y[m],v(m))).join(''),dim=(...l)=>l.map(m=>rest0(Y[m])).join('');
+  JP={w:hand,h:H,f:F,s:S};
+  const single=!(o.l2||o.f2),bar=['bar','barB','barH'].some(x=>an.p.includes(x));
+  const c2=[(H[0]-S[0])/50,(H[1]-S[1])/50],trunk=x=>`<g transform="matrix(${N(tn[0]*1e3)/1e3} ${N(tn[1]*1e3)/1e3} ${N(c2[0]*1e3)/1e3} ${N(c2[1]*1e3)/1e3} ${N(H[0])} ${N(H[1])})">${x}</g>`;
+  const armP=(e,wr,near)=>part(S,e,28,pt(Z.ua,near?SK:SF)+(near?dim('Hauikset','Ojentajat')+gl('Ojentajat','Hauikset'):''))+part(e,wr,27,ci(4.8,near?SK:SF)+pt(Z.fa,near?SK:SF)+(near?dim('Kyynärvarret')+gl('Kyynärvarret'):''));
+  const legP=(k,f,near)=>part(H,k,42,pt(Z.th,near?SK:SF)+(near?dim('Etureidet','Takareidet'):''))+part(k,f,42,ci(6.9,near?SK:SF)+pt(Z.sh,near?SK:SF)+(near?dim('Pohkeet')+gl('Pohkeet'):''));
+  const fist=(p,from,near)=>g1(p[0],p[1],-Math.atan2(p[0]-from[0],p[1]-from[1])/Rd)+pt(Z.ha,near?SK:SF)+(near?'<path d="M-3.8 -.5H3.5M-3.2 2.5H3.2" stroke="#5a382c" stroke-width=".7" opacity=".6"/>':'')+'</g>';
+  const hg=Math.atan2(hd[0]-S[0],S[1]-hd[1])/Rd;
+  return shade((H[0]+F[0]+S[0])/3)+back+`<g>`+armP(E2,W2)+fist(W2,E2)+(single?'':legP(K2,F2)+part(H,K2,42,pt(Z.st,'#241512'))+shoe(F2,o.r2||0,1))+
+  limb(nk,hd,5.6,5.6,'#8f6b5c')+headS(hd,hg)+fcAt(hd,hg,1)+
+  trunk(pt(Z.to,SK)+dim('Selkä','Epäkkäät','Rinta','Vatsa','Alaselkä')+'<path d="M4 -21H9M3.6 -14.5H8.6" stroke="#2a130c" stroke-width=".8" opacity=".35"/>'+gl('Selkä','Epäkkäät','Alaselkä','Rinta','Vatsa'))+
+  legP(K,F,1)+trunk(pt(Z.bs,'url(#aShort)'))+part(H,K,42,pt(Z.st,'url(#aShort)')+'<path d="M-.5 -6Q1 6 0 18.5" stroke="#ff8a3d" stroke-width="1.3" fill="none" opacity=".8"/>'+gl('Takareidet','Lähentäjät','Etureidet'))+trunk(gl('Pakarat'))+shoe(F,o.r||0)+
+  mid+(bar?top:'')+
+  armP(E,W,1)+part(S,E,28,pt(Z.de,SK)+dim('Olkapäät','Takaolkapäät')+gl('Takaolkapäät','Olkapäät'))+(o.q!=null?limb(W,hand,3.5,3.5,'#a5806e'):'')+(v('Rinta')?`<g opacity=".55">${trunk(gl('Rinta'))}</g>`:'')+(bar?'':top)+fist(hand,o.q!=null?W:E,1)+`</g>`;
 }
 function frontSvg(an,o,w,act,q){
   const X=120,near='var(--b0)',P=(p,s)=>[X+p[0]*s,p[1]],L=o.el?(p)=>[X+p[0],p[1]]:null;
   const sd=[1,-1].map(s=>({s,S:[X+17*s,o.sy],H:[X+9*s,o.hy],E:s<0&&o.el?[X+o.el[0],o.el[1]]:P(o.e,s),W:s<0&&o.wl?[X+o.wl[0],o.wl[1]]:P(o.w,s),K:s<0&&o.kl?[X+o.kl[0],o.kl[1]]:P(o.k,s),F:s<0&&o.fl?[X+o.fl[0],o.fl[1]]:P(o.f,s)}));
   const [R,Lf]=sd,v=m=>(w[m]||0)*(w[m]===1?1:.55)*act,M=(m,s)=>v(m)?sd.map(d=>s(d,v(m))).join(''):'';
-  const blob=(p,rx,ry,z,g=0)=>`<ellipse cx="${N(p[0])}" cy="${N(p[1])}" rx="${rx}" ry="${ry}" fill="var(--b2)" opacity="${z}" transform="rotate(${N(g)} ${N(p[0])} ${N(p[1])})"/>`;
-  const seg=(a,b,z,wd,u0=.2,u1=.75)=>mus(a,b,1,0,u0,u1,wd,z);
   let back='',top='';
   for(const t of an.p){
     if(t==='db')top+=sd.map(d=>PR.db(d.W,an.top?90:0,.95)).join('');
@@ -245,18 +291,22 @@ function frontSvg(an,o,w,act,q){
     else if(t==='cabA'){back+=stack(224,166,q);top+=ln([224,166],[R.F[0]+3,R.F[1]-3],2)+padC([R.F[0],R.F[1]-4],6)}
   }
   const sy=o.sy,hy=o.hy,bent=hy<sy,hdY=o.hd??(sy-(o.nk?16:22)),y=k=>N(bent?hy-6+(sy+16-hy)*k:sy+(hy-sy)*k);
-  const torso=bent?box(X-20,hy-8,40,sy-hy+24,near,12):`<path d="M${X-19} ${y(-.09)}Q${X} ${y(-.2)} ${X+19} ${y(-.09)}C${X+22} ${y(.3)} ${X+13} ${y(.55)} ${X+16} ${y(1.08)}H${X-16}C${X-13} ${y(.55)} ${X-22} ${y(.3)} ${X-19} ${y(-.09)}Z" fill="${near}"/>`;
-  const foot=d=>an.top?`<ellipse cx="${N(d.F[0])}" cy="${N(d.F[1]+2)}" rx="6" ry="9" fill="var(--sh)"/>`:`<path d="M${N(d.F[0]-6)} ${N(d.F[1]+8)}Q${N(d.F[0]-6)} ${N(d.F[1]-4)} ${N(d.F[0])} ${N(d.F[1]-4)}T${N(d.F[0]+8*d.s)} ${N(d.F[1]+8)}Z" fill="var(--sh)"/>`;
-  const legs=sd.map(d=>limb(d.H,d.K,11,7.5,near)+limb(d.K,d.F,7.5,4.6,near)+foot(d)+limb(d.H,[d.H[0]+(d.K[0]-d.H[0])*.5,d.H[1]+(d.K[1]-d.H[1])*.5],11.5,10.5,'var(--sh)')).join('')+box(X-17,hy-7,34,16,'var(--sh)',5);
-  const head=limb([X,sy-2],[X,hdY],6,6,near)+`<ellipse cx="${X}" cy="${N(hdY)}" rx="9.500" ry="12" fill="${near}"/>`+fcAt([X,hdY],0,0);
-  return back+(bent?legs+torso:head+torso+legs)+
-  M('Rinta',(d,z)=>blob([X+8.5*d.s,y(.2)],8,6.5,z))+M('Vatsa',(d,z)=>blob([X+4.5*d.s,y(.62)],4,11,z))+M('Epäkkäät',(d,z)=>blob([X+9*d.s,sy-(bent?-4:6)],7,3.6,z,18*d.s))+
-  M('Pakarat',(d,z)=>blob([d.H[0]+4*d.s,d.H[1]+3],5,7,z))+M('Etureidet',(d,z)=>seg(d.H,d.K,z,9,.45,.85))+M('Lähentäjät',(d,z)=>mus(d.H,d.K,d.s,5,.3,.8,6,z))+
-  (bent?head:'')+sd.map(d=>limb(d.S,d.E,8,5.8,near)+limb(d.E,d.W,5.8,4.2,near)+`<circle cx="${N(d.W[0])}" cy="${N(d.W[1])}" r="4.800" fill="${near}"/>`).join('')+
-  M('Olkapäät',(d,z)=>blob(d.S,7,7,z))+M('Takaolkapäät',(d,z)=>blob(d.S,7,6,z))+M('Kyynärvarret',(d,z)=>seg(d.E,d.W,z,5.5,.15,.6))+top;
+  JP={w:R.W,k:R.K};
+  const gl=(l,T)=>l.map(m=>glow((T||Y)[m],v(m))).join(''),dim=(l,T)=>l.map(m=>rest0((T||Y)[m])).join(''),two=x=>`<g>${x}</g><g transform="scale(-1 1)">${x}</g>`;
+  const TM=['Epäkkäät','Rinta','Vatsa'];
+  const torso=bent?`<g transform="translate(${X} ${N(hy)})">${pt('M-15 -10C-22 -7 -25 4 -24 14C-22 24 -10 27 0 27C10 27 22 24 24 14C25 4 22 -7 15 -10Z',SK)}${two(rest0('M2 -7C9 -7 17 -3 19 5C16 14 7 17 2 15Z')+glow('M2 -7C9 -7 17 -3 19 5C16 14 7 17 2 15Z',Math.max(v('Epäkkäät'),v('Selkä'))))}</g>`
+    :`<g transform="matrix(1 0 0 ${N((hy-sy)/48*1e3)/1e3} ${X} ${N(sy)})">${pt('M-5 -9C-7 -4.5 -14 -5 -19 -4C-24 0 -23 6 -20.5 11C-19 20 -14.5 28 -14.5 36C-14.5 41 -16 45 -17 50H17C16 45 14.5 41 14.5 36C14.5 28 19 20 20.5 11C23 6 24 0 19 -4C14 -5 7 -4.5 5 -9Z',SK)}${two(dim(TM,YF)+gl(TM,YF))}</g>`;
+  const shoeF=d=>an.top?`<ellipse cx="${N(d.F[0])}" cy="${N(d.F[1]+2)}" rx="6" ry="9" fill="url(#aShoe)"/>`:`<g transform="matrix(${d.s} 0 0 1 ${N(d.F[0])} ${N(d.F[1])})"><path d="M-4.5 -6C-6.5 0 -7 4 -6.5 6.5H9C9.3 3 6.5 -1 4.5 -6Z" fill="url(#aShoe)"/><path d="M-6.8 6H9.300V7.5Q9 8.8 7.5 8.800H-5Q-6.8 8.8 -6.8 7.5Z" fill="#f3e4da"/><path d="M-2 -1.5H4M-2.3 1.200H5" stroke="#f3e4da" stroke-width="1" stroke-linecap="round"/></g>`;
+  const LM=['Lähentäjät','Etureidet'];
+  const legs=sd.map(d=>part(d.H,d.K,41,pt(Z.fth,SK)+dim(LM,YF),d.s)+part(d.K,d.F,41,ci(6.4,SK)+pt(Z.fsh,SK)+gl(['Pohkeet']),d.s)+shoeF(d)).join('')+
+    `<path d="M${X-17.5} ${N(hy-9)}H${X+17.5}L${X+19} ${N(hy+7)}H${X-19}Z" fill="url(#aShort)"/>`+sd.map(d=>part(d.H,d.K,41,pt(Z.fst,'url(#aShort)')+'<path d="M10.5 -5Q12.5 6 11 17" stroke="#ff8a3d" stroke-width="1.3" fill="none" opacity=".8"/>'+gl(LM,YF)+(v('Pakarat')?glow('M2 -3C9 -4 12 3 10 11C6 14 1 11 0 5Z',v('Pakarat')):''),d.s)).join('');
+  const head=limb([X,sy-2],[X,hdY],5.6,5.6,'#8f6b5c')+headF(X,hdY)+fcAt([X,hdY],0,0);
+  const AM=['Ojentajat','Hauikset'];
+  return shade(X,54)+back+(bent?legs+torso:head+torso+legs)+(bent?head:'')+sd.map(d=>part(d.S,d.E,28,pt(Z.ua,SK)+dim(AM)+gl(AM),-d.s)+part(d.E,d.W,27,ci(4.8,SK)+pt(Z.fa,SK)+dim(['Kyynärvarret'])+gl(['Kyynärvarret']),-d.s)+part(d.S,d.E,28,pt(Z.de,SK)+dim(['Olkapäät'])+gl(['Takaolkapäät','Olkapäät']),d.s)).join('')+
+  top+sd.map(d=>g1(d.W[0],d.W[1],-Math.atan2(d.W[0]-d.E[0],d.W[1]-d.E[1])/Rd)+pt(Z.ha,SK)+'<path d="M-3.8 -.5H3.5M-3.2 2.5H3.2" stroke="#5a382c" stroke-width=".7" opacity=".6"/></g>').join('');
 }
 /* Omat kasvot: kuva pysyy sivulla koko ajan ja vain siirtyy, jotta se ei välky. Merkki jakaa ruudun pään taakse ja eteen jääviin osiin. */
-const fcAt=(p,g,w)=>FCA?`<ellipse cx="${N(p[0])}" cy="${N(p[1])}" rx="11" ry="14" fill="var(--b0)" transform="rotate(${N(g)} ${N(p[0])} ${N(p[1])})"/>`+(w?'</g>':'')+`<!--F${N(p[0])},${N(p[1])},${N(g)}-->`+(w?'<g>':''):'';
+const fcAt=(p,g,w)=>FCA?`<ellipse cx="${N(p[0])}" cy="${N(p[1])}" rx="11" ry="14" fill="#a5806e" transform="rotate(${N(g)} ${N(p[0])} ${N(p[1])})"/>`+(w?'</g>':'')+`<!--F${N(p[0])},${N(p[1])},${N(g)}-->`+(w?'<g>':''):'';
 function putFrame(s,html){
   const m=html.match(/<!--F([^>]*?)-->/);
   if(!m){s.innerHTML=html;return}
@@ -264,12 +314,18 @@ function putFrame(s,html){
   const [x,y,g]=m[1].split(','),c=s.children;
   c[0].innerHTML=html.slice(0,m.index);c[1].setAttribute('transform',`translate(${x} ${y}) rotate(${g})`);c[2].innerHTML=html.slice(m.index+m[0].length);
 }
-const stage=x=>`<path d="M0 180.500H240" stroke="var(--st)" stroke-width="1.500" opacity=".6"/>`+x;
+const stage=x=>`<rect x="0" y="180.3" width="240" height="1.4" fill="url(#aFl)"/>`+x;
+/* Liukuvärit kerran sivulle, jotta ruutuja ei tarvitse kasvattaa */
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[
+  ['aSk','x2="1"','0:#6f4c40,.45:#a5806e,1:#d3ab96'],['aSf','x2="1"','0:#38241e,1:#64483d'],['aShort','x2="1"','0:#1b100d,1:#3d2823'],['aHair','y2="1" x2="0"','0:#4a2c20,1:#1f110c'],['aShoe','y2="1" x2="0"','0:#4d3a35,1:#241613'],
+  ['aMet','x2="1"','0:#8b766c,.35:#d8c8be,1:#6a574e'],['aPad','y2="1" x2="0"','0:#8a4231,1:#4a2018'],['aRub','x2="1"','0:#5b4a44,.4:#8a766d,1:#3a2c27'],['aFl','x2="1"','0:#c0a49800,.5:#c0a498cc,1:#c0a49800']
+ ].map(([i,a,c])=>`<linearGradient id="${i}" x1="0" y1="0" ${a.includes('y2')?a:a+' y2="0"'}>${c.split(',').map(z=>{const[o,k]=z.split(':');return`<stop offset="${o}" stop-color="${k}"/>`}).join('')}</linearGradient>`).join('')+
+ [['aHot','0:#ffe08a,.5:#ff8a35,1:#f2391b'],['aHot2','0:#ff9a55,1:#c93a1c'],['aPl','0:#4b8df2,1:#154ba8'],['aMetR','0:#f0e4dc,1:#8b766c'],['aRubR','0:#9a857b,1:#3a2c27']].map(([i,c])=>`<radialGradient id="${i}" cx=".45" cy=".4" r=".65">${c.split(',').map(z=>{const[o,k]=z.split(':');return`<stop offset="${o}" stop-color="${k}"/>`}).join('')}</radialGradient>`).join('')+'</defs></svg>');
 /* ---------- Toisto ---------- */
 const h2=s=>String(s).replace(/[&<>"]/g,'');
-const TK={play:null,slow:false,pos:{},last:0,raf:0,find:null};
+const TK={play:null,slow:false,pos:{},act:{},last:0,raf:0,find:null};
 /** Kuvan yläreuna on mitattu liikkeen korkeimmasta kohdasta. */
-const TOP={squat:0,smsq:0,fsq:2,gob:2,kbsq:2,bwsq:2,hack:13,legp:56,pcalf:56,dlun:9,blun:0,bwlun:9,bss:10,step:-28,lege:36,legc:36,llegc:69,dlegc:63,ghr:16,slide:115,dl:2,rdl:2,drdl:2,smrdl:2,gm:0,kbsw:2,cpt:2,slegb:2,hipt:85,dhip:97,hipm:97,bridge:90,bext:48,super:128,ytw:127,lowm:44,bird:96,bp:40,dbp:53,smbp:40,floor:100,chp:44,ibp:24,idbp:37,smi:24,dip:-11,adip:-11,push:93,diam:93,dpush:107,pike:74,ohp:-36,dshp:-28,kbp:-36,shp:14,smsh:2,brow:51,ddrow:51,drow:62,csrow:62,crow:60,mrow:44,carow:9,irow:67,brw:80,towel:123,pull:-31,chin:-31,apull:-31,latp:-36,sapd:-29,dpo:51,face:2,curl:2,dcurl:2,ham:2,ccurl:2,bcurl:2,icurl:64,mcurl:45,skull:39,tpd:-33,otri:-27,dtri:-31,mtri:44,wrc:49,cwrc:49,sqz:2,hang:-29,scalf:-18,smcalf:-18,dcalf:-18,bwcalf:-18,secalf:42,crm:44,ccr:-29,crun:107,legr:-29,dead:96,plank:129,splank:83,cope:82,wheel:89,pallof:2,lat:5,mlat:23,blat:5,clat:5,dfly:4,cfly:-6,pec:23,rpec:23,rfly:62,bface:5,dshr:2,bshr:2,sshr:-3,abdm:23,addm:23,cadd:5,sumo:5,twist:62,sq:0,ezc:2,bskull:39};
+const TOP={squat:0,smsq:0,fsq:2,gob:2,kbsq:2,bwsq:2,hack:13,legp:56,pcalf:56,dlun:9,blun:0,bwlun:9,bss:10,step:-28,lege:36,legc:36,llegc:69,dlegc:63,ghr:16,slide:115,dl:2,rdl:2,drdl:2,smrdl:2,gm:0,kbsw:2,cpt:2,slegb:2,hipt:85,dhip:97,hipm:97,bridge:90,bext:48,super:128,ytw:127,lowm:44,bird:96,bp:40,dbp:53,smbp:40,floor:100,chp:44,ibp:24,idbp:37,smi:24,dip:-11,adip:-11,push:93,diam:93,dpush:107,pike:74,ohp:-36,dshp:-28,kbp:-42,shp:14,smsh:2,brow:51,ddrow:51,drow:62,csrow:62,crow:60,mrow:44,carow:9,irow:67,brw:80,towel:123,pull:-31,chin:-31,apull:-31,latp:-36,sapd:-29,dpo:51,face:2,curl:2,dcurl:2,ham:2,ccurl:2,bcurl:2,icurl:64,mcurl:45,skull:39,tpd:-33,otri:-27,dtri:-31,mtri:44,wrc:49,cwrc:49,sqz:2,hang:-29,scalf:-18,smcalf:-18,dcalf:-18,bwcalf:-18,secalf:42,crm:44,ccr:-29,crun:107,legr:-29,dead:96,plank:129,splank:83,cope:82,wheel:89,pallof:2,lat:5,mlat:23,blat:5,clat:5,dfly:4,cfly:-6,pec:23,rpec:23,rfly:62,bface:5,dshr:2,bshr:2,sshr:-3,abdm:23,addm:23,cadd:5,sumo:5,twist:62,sq:0,ezc:2,bskull:39};
 const topOf=an=>an._y??(an._y=TOP[Object.keys(AN).find(k=>AN[k]===an)]??-36);
 function animHtml(e,mini){
   const an=animOf(e),y=topOf(an)-(FCA?4:0);
@@ -283,13 +339,13 @@ function animTick(now){
   const dlg=document.querySelector('dialog[open]'),L=(dlg||document).querySelectorAll('svg[data-tk]');
   if(!L.length)return;
   const dt=TK.last&&TK.play?Math.min(.1,(now-TK.last)/1000)*(TK.slow?.4:1):0;TK.last=now;
-  const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),P=.35;
+  const ease=u=>.5-Math.cos(Math.PI*u)/2,P=.3;
   L.forEach(s=>{
     const e=TK.find(s.dataset.tk),an=animOf(e),w=PAT[e.p]?.[1]||{};
     const work=an.hold?1.8:an.fast?.6:1,ret=an.hold?1.8:an.fast?.9:an.alt?1:1.7,ab=an.c?work:ret,ba=an.c?ret:work,t=TK.pos[e.id]=((TK.pos[e.id]||0)+dt)%(ab+ba+2*P);
     let q,to;if(t<P){q=0;to=1}else if(t<P+ab){q=ease((t-P)/ab);to=1}else if(t<2*P+ab){q=1;to=0}else{q=1-ease((t-2*P-ab)/ba);to=0}
     const wk=an.alt||an.hold||(to===1)===!!an.c;
-    if(dt||!s.dataset.on){s.dataset.on=1;putFrame(s,stage(frameSvg(an,q,w,wk?.95:.55)))}
+    if(dt||!s.dataset.on){s.dataset.on=1;const g=wk?1:.42,ac=TK.act[e.id]=(TK.act[e.id]??g)+(g-(TK.act[e.id]??g))*Math.min(1,dt*7);putFrame(s,stage(frameSvg(an,q,w,ac)))}
     const p=s.parentNode.querySelector('[data-tkp]');
     if(p){const l=an.alt||an.hold?an.s[to?0:1]:an.s[wk?0:1]+(wk?', hengitä ulos':', hengitä sisään');if(p.textContent!==l)p.textContent=l}
   });
