@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<title>Kuntosaliohjelma</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Saliohjelmat, painojen kirjaus ja kehityksen seuranta. Toimii ilman nettiä.">
+<meta name="theme-color" content="#19378f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<main id="v"><p class="boot">Ladataan treenejä…</p></main>
+<div id="rest" hidden></div>
+<nav id="nav" hidden></nav>
+<dialog id="sh" aria-label="Valinnat"></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="anim.js"></script>
+<script src="tech.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
