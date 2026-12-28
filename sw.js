@@ -1,5 +1,5 @@
 /* Tallentaa sovelluksen laitteeseen. Uusi versio tulee käyttöön seuraavalla avauksella. */
-const V='kuntosali-f0efb9c3fc',F=["./", "manifest.webmanifest", "app.css", "data.js", "art.js", "anim.js", "tech.js", "app.js", "geist.woff2", "icon-192.png", "icon-512.png", "icon-180.png"];
+const V='kuntosali-a0a5b9df6a',F=["./", "manifest.webmanifest", "app.css", "data.js", "art.js", "anim.js", "tech.js", "nutri.js", "app.js", "foods.js", "geist.woff2", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('kuntosali-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
