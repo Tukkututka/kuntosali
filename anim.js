@@ -203,7 +203,7 @@ function sideSvg(an,o,w,act,q){
   const shorts=limb(H,[H[0]+(K[0]-H[0])*.5,H[1]+(K[1]-H[1])*.5],12.5,11,'var(--sh)')+`<path d="M${T(-.12,-10)}L${T(.2,-11.5)}L${T(.2,10.5)}L${T(-.12,10)}Z" fill="var(--sh)"/>`;
   const single=!(o.l2||o.f2);
   return back+`<g>`+limb(S,E2,7,5.5,far)+limb(E2,W2,5.5,4,far)+(single?'':limb(H,K2,11,7.5,far)+limb(K2,F2,7.5,4.5,far)+foot(F2,o.r2,far))+
-  limb(nk,hd,6,6,near)+`<circle cx="${N(hd[0])}" cy="${N(hd[1])}" r="11" fill="${near}"/>`+torso+
+  limb(nk,hd,6,6,near)+`<circle cx="${N(hd[0])}" cy="${N(hd[1])}" r="11" fill="${near}"/>`+fcAt(hd,Math.atan2(hd[0]-S[0],S[1]-hd[1])/Rd,1)+torso+
   M('Selkä',z=>`<path d="M${T(.38,-7)}Q${T(.65,-12.5)} ${T(.9,-8)}" stroke="var(--b2)" stroke-width="8" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
   M('Epäkkäät',z=>`<path d="M${T(.86,-9)}Q${T(1.02,-9)} ${T(1.16,-3)}" stroke="var(--b2)" stroke-width="6" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
   M('Alaselkä',z=>`<path d="M${T(.16,-8)}Q${T(.28,-9)} ${T(.42,-7)}" stroke="var(--b2)" stroke-width="7" fill="none" stroke-linecap="round" opacity="${z}"/>`)+
@@ -248,12 +248,21 @@ function frontSvg(an,o,w,act,q){
   const torso=bent?box(X-20,hy-8,40,sy-hy+24,near,12):`<path d="M${X-19} ${y(-.09)}Q${X} ${y(-.2)} ${X+19} ${y(-.09)}C${X+22} ${y(.3)} ${X+13} ${y(.55)} ${X+16} ${y(1.08)}H${X-16}C${X-13} ${y(.55)} ${X-22} ${y(.3)} ${X-19} ${y(-.09)}Z" fill="${near}"/>`;
   const foot=d=>an.top?`<ellipse cx="${N(d.F[0])}" cy="${N(d.F[1]+2)}" rx="6" ry="9" fill="var(--sh)"/>`:`<path d="M${N(d.F[0]-6)} ${N(d.F[1]+8)}Q${N(d.F[0]-6)} ${N(d.F[1]-4)} ${N(d.F[0])} ${N(d.F[1]-4)}T${N(d.F[0]+8*d.s)} ${N(d.F[1]+8)}Z" fill="var(--sh)"/>`;
   const legs=sd.map(d=>limb(d.H,d.K,11,7.5,near)+limb(d.K,d.F,7.5,4.6,near)+foot(d)+limb(d.H,[d.H[0]+(d.K[0]-d.H[0])*.5,d.H[1]+(d.K[1]-d.H[1])*.5],11.5,10.5,'var(--sh)')).join('')+box(X-17,hy-7,34,16,'var(--sh)',5);
-  const head=limb([X,sy-2],[X,hdY],6,6,near)+`<ellipse cx="${X}" cy="${N(hdY)}" rx="9.500" ry="12" fill="${near}"/>`;
+  const head=limb([X,sy-2],[X,hdY],6,6,near)+`<ellipse cx="${X}" cy="${N(hdY)}" rx="9.500" ry="12" fill="${near}"/>`+fcAt([X,hdY],0,0);
   return back+(bent?legs+torso:head+torso+legs)+
   M('Rinta',(d,z)=>blob([X+8.5*d.s,y(.2)],8,6.5,z))+M('Vatsa',(d,z)=>blob([X+4.5*d.s,y(.62)],4,11,z))+M('Epäkkäät',(d,z)=>blob([X+9*d.s,sy-(bent?-4:6)],7,3.6,z,18*d.s))+
   M('Pakarat',(d,z)=>blob([d.H[0]+4*d.s,d.H[1]+3],5,7,z))+M('Etureidet',(d,z)=>seg(d.H,d.K,z,9,.45,.85))+M('Lähentäjät',(d,z)=>mus(d.H,d.K,d.s,5,.3,.8,6,z))+
   (bent?head:'')+sd.map(d=>limb(d.S,d.E,8,5.8,near)+limb(d.E,d.W,5.8,4.2,near)+`<circle cx="${N(d.W[0])}" cy="${N(d.W[1])}" r="4.800" fill="${near}"/>`).join('')+
   M('Olkapäät',(d,z)=>blob(d.S,7,7,z))+M('Takaolkapäät',(d,z)=>blob(d.S,7,6,z))+M('Kyynärvarret',(d,z)=>seg(d.E,d.W,z,5.5,.15,.6))+top;
+}
+/* Omat kasvot: kuva pysyy sivulla koko ajan ja vain siirtyy, jotta se ei välky. Merkki jakaa ruudun pään taakse ja eteen jääviin osiin. */
+const fcAt=(p,g,w)=>FACE?(w?'</g>':'')+`<!--F${N(p[0])},${N(p[1])},${N(g)}-->`+(w?'<g>':''):'';
+function putFrame(s,html){
+  const m=html.match(/<!--F([^>]*?)-->/);
+  if(!m){s.innerHTML=html;return}
+  if(s.children.length!==3||!s.children[1].dataset.fc)s.innerHTML=`<g></g><g data-fc="1">${faceImg(0,0,12,15.5)}</g><g></g>`;
+  const [x,y,g]=m[1].split(','),c=s.children;
+  c[0].innerHTML=html.slice(0,m.index);c[1].setAttribute('transform',`translate(${x} ${y}) rotate(${g})`);c[2].innerHTML=html.slice(m.index+m[0].length);
 }
 const stage=x=>`<path d="M0 180.500H240" stroke="var(--st)" stroke-width="1.500" opacity=".6"/>`+x;
 /* ---------- Toisto ---------- */
@@ -263,7 +272,7 @@ const TK={play:null,slow:false,pos:{},last:0,raf:0,find:null};
 const TOP={squat:0,smsq:0,fsq:2,gob:2,kbsq:2,bwsq:2,hack:13,legp:56,pcalf:56,dlun:9,blun:0,bwlun:9,bss:10,step:-28,lege:36,legc:36,llegc:69,dlegc:63,ghr:16,slide:115,dl:2,rdl:2,drdl:2,smrdl:2,gm:0,kbsw:2,cpt:2,slegb:2,hipt:85,dhip:97,hipm:97,bridge:90,bext:48,super:128,ytw:127,lowm:44,bird:96,bp:40,dbp:53,smbp:40,floor:100,chp:44,ibp:24,idbp:37,smi:24,dip:-11,adip:-11,push:93,diam:93,dpush:107,pike:74,ohp:-36,dshp:-28,kbp:-36,shp:14,smsh:2,brow:51,ddrow:51,drow:62,csrow:62,crow:60,mrow:44,carow:9,irow:67,brw:80,towel:123,pull:-31,chin:-31,apull:-31,latp:-36,sapd:-29,dpo:51,face:2,curl:2,dcurl:2,ham:2,ccurl:2,bcurl:2,icurl:64,mcurl:45,skull:39,tpd:-33,otri:-27,dtri:-31,mtri:44,wrc:49,cwrc:49,sqz:2,hang:-29,scalf:-18,smcalf:-18,dcalf:-18,bwcalf:-18,secalf:42,crm:44,ccr:-29,crun:107,legr:-29,dead:96,plank:129,splank:83,cope:82,wheel:89,pallof:2,lat:5,mlat:23,blat:5,clat:5,dfly:4,cfly:-6,pec:23,rpec:23,rfly:62,bface:5,dshr:2,bshr:2,sshr:-3,abdm:23,addm:23,cadd:5,sumo:5,twist:62,sq:0,ezc:2,bskull:39};
 const topOf=an=>an._y??(an._y=TOP[Object.keys(AN).find(k=>AN[k]===an)]??-36);
 function animHtml(e,mini){
-  const an=animOf(e),y=topOf(an);
+  const an=animOf(e),y=topOf(an)-(FACE?5:0);
   return`<div class="tk ${mini?'mini-tk':''}"><svg data-tk="${h2(e.id)}" viewBox="0 ${N(y)} 240 ${N(186-y)}" role="img" aria-label="Animaatio: ${h2(e.name)}">${stage(frameSvg(an,0,PAT[e.p]?.[1]||{},.75))}</svg>${an.top?'<small>Kuvattu ylhäältä</small>':''}${mini?'':`<div class="tkb"><b data-tkp></b><button data-a="tkSlow" aria-pressed="${TK.slow}">Hidasta</button><button data-a="tkPlay">${TK.play===false?'Toista':'Pysäytä'}</button></div>`}</div>`;
 }
 function animKick(find){
@@ -280,7 +289,7 @@ function animTick(now){
     const work=an.hold?1.8:an.fast?.6:1,ret=an.hold?1.8:an.fast?.9:an.alt?1:1.7,ab=an.c?work:ret,ba=an.c?ret:work,t=TK.pos[e.id]=((TK.pos[e.id]||0)+dt)%(ab+ba+2*P);
     let q,to;if(t<P){q=0;to=1}else if(t<P+ab){q=ease((t-P)/ab);to=1}else if(t<2*P+ab){q=1;to=0}else{q=1-ease((t-2*P-ab)/ba);to=0}
     const wk=an.alt||an.hold||(to===1)===!!an.c;
-    if(dt||!s.dataset.on){s.dataset.on=1;s.innerHTML=stage(frameSvg(an,q,w,wk?.95:.55))}
+    if(dt||!s.dataset.on){s.dataset.on=1;putFrame(s,stage(frameSvg(an,q,w,wk?.95:.55)))}
     const p=s.parentNode.querySelector('[data-tkp]');
     if(p){const l=an.alt||an.hold?an.s[to?0:1]:an.s[wk?0:1]+(wk?', hengitä ulos':', hengitä sisään');if(p.textContent!==l)p.textContent=l}
   });

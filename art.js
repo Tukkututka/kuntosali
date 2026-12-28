@@ -10,11 +10,14 @@ const BODY = {
       Takareidet:'M60.500 111L68.500 107C69.500 119 67.500 131 64.500 141L61 141ZM53 110L59 111.500L59.500 141H56C54.500 129 53 119 53 110Z',Pohkeet:'M57 145C62 142 67 147 66.500 155C66 163 64 169 61 172C57 167 55 155 57 145Z'}}
 };
 BODY.back.base=BODY.front.base;
+/** Käyttäjän omat kasvot (JPEG-osoite) hahmon päähän. Rajaus fcClip on sivulla kerran. */
+let FACE='';
+const faceImg=(x,y,rx,ry,g=0)=>`<g transform="translate(${x} ${y}) rotate(${g})"><image class="fc" href="${FACE}" x="${-rx}" y="${-ry}" width="${2*rx}" height="${2*ry}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fcClip)"/></g>`;
 const muscleSide=m=>BODY.front.m[m]&&m!=='Epäkkäät'?'front':'back';
 /** lv: {lihas: 0..1}. crop rajaa pikkukuvan lihaksen kohdalle. */
 function body(side,lv,crop){
   const B=BODY[side],half=`<path d="${B.base}" fill="var(--b0)"/>`+Object.entries(B.m).map(([m,d])=>{const v=lv[m]||0;return`<path d="${d}" fill="${v?`color-mix(in srgb,var(--b2) ${Math.round(28+72*Math.min(1,v))}%,var(--b1))`:'var(--b1)'}"/>`}).join('');
-  return`<svg class="body" viewBox="${crop||'8 2 84 190'}" aria-hidden="true"><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="var(--b0)"/><g>${half}</g><g transform="matrix(-1 0 0 1 100 0)">${half}</g></svg>`;
+  return`<svg class="body" viewBox="${crop||'8 2 84 190'}" aria-hidden="true"><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="var(--b0)"/><g>${half}</g><g transform="matrix(-1 0 0 1 100 0)">${half}</g>${FACE&&!crop&&side==='front'?faceImg(50,15.5,9.5,12.3):''}</svg>`;
 }
 const CROP={Rinta:'18 22 64 64',Selkä:'18 24 64 64',Olkapäät:'18 22 64 64',Hauikset:'16 28 68 68',Ojentajat:'16 28 68 68',Vatsa:'18 42 64 64',Epäkkäät:'18 16 64 64',Takaolkapäät:'18 22 64 64',Kyynärvarret:'10 44 80 80',Lähentäjät:'14 84 72 72',Alaselkä:'16 46 68 68',Etureidet:'14 84 72 72',Takareidet:'14 84 72 72',Pakarat:'16 68 68 68',Pohkeet:'16 122 68 68'};
 /** Liikkeen pikkukuva: päälihas punaisena, apulihakset haaleampina. */
@@ -33,9 +36,9 @@ function hot(lv,one){
     const P=on=>Object.entries(B.m).filter(([m])=>((lv[m]||0)/mx>.3)===on).map(([m,d])=>`<path d="${d}" fill="${col((lv[m]||0)/mx)}"/>`).join('');
     const two=x=>`<g>${x}</g><g transform="matrix(-1 0 0 1 100 0)">${x}</g>`;
     const G=(i,s)=>`<radialGradient id="${i}${n}" cx=".5" cy=".45" r=".7">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
-    return`<svg viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true"><defs>${G('hA',[[0,'#ffd27a'],[.45,'#ff8a3d'],[1,'#f0371c']])}${G('hB',[[0,'#ff9a55'],[1,'#c22e18']])}</defs><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="#2b1a16"/>${two(`<path d="${B.base}" fill="#2b1a16"/>`+P(false))}<g class="glow">${two(P(true))}</g></svg>`};
+    return`<svg viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true"><defs>${G('hA',[[0,'#ffd27a'],[.45,'#ff8a3d'],[1,'#f0371c']])}${G('hB',[[0,'#ff9a55'],[1,'#c22e18']])}</defs><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="#2b1a16"/>${two(`<path d="${B.base}" fill="#2b1a16"/>`+P(false))}<g class="glow">${two(P(true))}</g>${FACE&&side==='front'?faceImg(50,15.5,9.5,12.3)+'<ellipse cx="50" cy="15.5" rx="9.5" ry="12.3" fill="none" stroke="#ff8a3d" stroke-width=".6"/>':''}</svg>`};
   if(full)return`<div class="hot two2">${fig('front','8 2 84 190','xMidYMid meet')}${fig('back','8 2 84 190','xMidYMid meet')}</div>`;
-  return`<div class="hot">${fig(K[z]>F[z]?'back':'front',z?'14 84 72 72':one?'14 22 72 68':'14 3 72 74',one?'xMidYMid slice':'xMidYMin slice')}</div>`;
+  return`<div class="hot">${fig(K[z]>F[z]?'back':'front',z?'14 84 72 72':one?FACE&&K[0]<=F[0]?'14 2 72 88':'14 22 72 68':'14 3 72 74',one?'xMidYMid slice':'xMidYMin slice')}</div>`;
 }
 /** Hehkuva rengas, v 0..1. */
 function ring(sz,w,v){

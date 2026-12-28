@@ -191,3 +191,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;height:130px;margin-top
 .food .in{display:grid;justify-items:center;padding-bottom:52px}.food .dnav{width:100%;margin-bottom:18px}.hero.food{background:radial-gradient(closest-side at 50% 52%,#a83415 0%,#5a1d10 40%,#120b0a00 100%)}
 .rw{position:relative;margin-bottom:18px}.rw>div{position:absolute;inset:24px;display:grid;align-content:center;justify-items:center;text-align:center}.rw .big{font-size:44px;font-weight:700;letter-spacing:-.05em;line-height:1.1}.rw p{margin:2px 0 0;max-width:150px;color:#e6cabd;font-size:15px;line-height:1.35}
 .nsum .mac{margin-top:0}.mr{display:flex;align-items:center;gap:14px;margin-top:14px}.mcard .mr p{margin:0}.mr p span{display:block;color:var(--mut);font-size:14px}
+
+/* Omat kasvot */
+#fcv{display:block;width:200px;height:258px;margin:4px auto 14px;border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 0 3px #ff8a3d,0 0 28px #ff6a2b88}input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.fset{display:flex;gap:16px;align-items:center}.fset>div{flex:1}.fset img{width:72px;height:93px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ff8a3d,0 0 16px #ff6a2b88;flex:none}

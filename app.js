@@ -78,7 +78,7 @@ const stText=()=>OWN?'Tallennettu tähän puhelimeen':state==='local'?'Tallennus
 const paintState=()=>{const e=$('st');if(e)e.textContent=stText()};
 
 /* ---------- Varmuuskopio ---------- */
-const backup=()=>{const d=clone(S.docs);if(d.active?.editId)delete d.active;return JSON.stringify({app:'kuntosaliohjelma',v:1,at:Date.now(),docs:d})};
+const backup=()=>{const d=clone(S.docs);delete d.face;if(d.active?.editId)delete d.active;return JSON.stringify({app:'kuntosaliohjelma',v:1,at:Date.now(),docs:d})};
 /** Tarkistaa kopion. Palauttaa asiakirjat tai null. Merkit <>" poistetaan, jotta kopio ei voi sisältää sivun koodia. */
 function readBackup(t){
   try{
@@ -239,7 +239,8 @@ const tabNow=()=>{const t=location.hash.slice(1);return TABS.some(x=>x[0]===t)?t
 let selDay=null,pDay=0,chEx=null,O=null,inS=false,lastV='';
 function render(){
   if(!loaded)return;
-  const p=P(),a=S.docs.active,t=tabNow();let v;
+  const p=P(),a=S.docs.active,t=tabNow(),fd=S.docs.face?.d;let v;
+  FACE=typeof fd==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(fd)?fd:'';
   if(!p){v='alku';$('nav').hidden=true;$('v').innerHTML=vStart()}
   else if(a&&inS){v='s';$('nav').hidden=true;$('v').innerHTML=vSession(a)}
   else{v=t;$('nav').hidden=false;
@@ -383,6 +384,7 @@ function vSet(){
   <h3 style="margin:18px 0 8px">Treenejä viikossa</h3><div class="seg">${[1,2,3,4,5,6,7].map(n=>`<button data-a="days" data-x="${n}" aria-pressed="${p.days===n}">${n}</button>`).join('')}</div>
   <h3 style="margin:18px 0 8px">Salikokemus</h3><div class="opts">${LVL.map((l,i)=>opt('lvl',i,p.level===i,l)).join('')}</div></section>
   <section><h2>Paino, pituus ja kalorit</h2><p>${wNow()?`Paino ${f(wNow(),1)} kg${wGoal()?`, tavoite ${f(wGoal(),1)} kg`:''}${p.nut?`, ${kc(p.nut.k)} kcal päivässä`:''}.`:'Täytä tietosi, niin saat arvion päivän kaloritarpeesta.'}</p><button data-a="fGoal">Muokkaa tietoja</button></section>
+  <section class="fset">${FACE?`<img src="${FACE}" alt="Nykyiset kasvot">`:''}<div><h2>Omat kasvot nukelle</h2><p>${FACE?'Kasvosi näkyvät lihaskuvassa ja tekniikka-animaatioissa.':'Lisää kuva kasvoistasi, niin nukke näyttää sinulta.'}</p><div class="fx"><button data-a="faceS">${FACE?'Vaihda':'Lisää kasvot'}</button>${FACE?'<button class="dan" data-a="faceDel">Poista</button>':''}</div></div></section>
   <section><h2>Salini laitteet</h2><p>Poista rasti laitteesta, jota salilla ei ole. Ohjelman liikkeet vaihtuvat heti lähimpään vastaavaan.</p>
   <div class="seg">${Object.entries(PRESET).map(([k,x])=>`<button data-a="pre" data-x="${k}">${x[0]}</button>`).join('')}</div>
   ${EQG.map(([g,l])=>`<h3 style="margin:16px 0 4px">${g}</h3>${l.map(q=>`<label class="chk"><input type="checkbox" id="q-${q}" data-eq="${q}" ${p.equip.includes(q)?'checked':''}>${EQ[q]}</label>`).join('')}`).join('')}
@@ -528,6 +530,30 @@ async function shrink(file,max=1280){
   c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   return{url:c.toDataURL('image/jpeg',.85),blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.85))};
 }
+/* Omat kasvot: kuva rajataan soikioon siirtämällä ja suurentamalla. Talteen jää vain pieni rajattu kuva. */
+const FW=240,FH=310;let fcs=null;
+function faceSheet(){
+  open('Omat kasvot nukelle',`${fcs?`<p>Siirrä kuvaa sormella, kunnes kasvot täyttävät soikion.</p><canvas id="fcv" width="${FW}" height="${FH}" role="img" aria-label="Rajattu kasvokuva"></canvas><label>Koko<input type="range" id="fz" min="1" max="6" step="0.01" value="${fcs.z}"></label>`:''}
+  <label class="${fcs?'pickb':'pick'}">${fcs?'Valitse toinen kuva':'<b>Ota tai valitse kuva</b><span>Suoraan edestä otettu kuva sopii parhaiten</span>'}<input type="file" id="fcf" accept="image/*"></label>
+  ${fcs?'<button class="p w go" style="margin-top:12px" data-a="faceOk">Käytä näitä kasvoja</button>':''}<p class="m" style="margin-top:12px">${OWN?'Kuva jää vain tähän laitteeseen.':'Kuva tallentuu omiin tietoihisi. Muut eivät näe sitä.'} Se ei ole mukana varmuuskopiossa.</p>`);
+  drawFace();
+}
+function drawFace(){
+  const c=$('fcv');if(!c||!fcs)return;
+  const {i}=fcs,k=Math.max(FW/i.width,FH/i.height)*fcs.z,w=i.width*k,h=i.height*k,mx=(w-FW)/2,my=(h-FH)/2;
+  fcs.x=Math.max(-mx,Math.min(mx,fcs.x));fcs.y=Math.max(-my,Math.min(my,fcs.y));
+  c.getContext('2d').drawImage(i,(FW-w)/2+fcs.x,(FH-h)/2+fcs.y,w,h);
+}
+async function pickFace(file){
+  try{const b=await createImageBitmap(file,{imageOrientation:'from-image'}),z=Math.min(1,1200/Math.max(b.width,b.height)),i=document.createElement('canvas');
+    i.width=Math.max(1,Math.round(b.width*z));i.height=Math.max(1,Math.round(b.height*z));const g=i.getContext('2d');g.fillStyle='#4a3028';g.fillRect(0,0,i.width,i.height);g.drawImage(b,0,0,i.width,i.height);fcs={i,x:0,y:0,z:1};if($('sh').open)faceSheet()}
+  catch(e){toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.')}
+}
+let fdr=null;
+document.addEventListener('pointerdown',ev=>{if(ev.target.id!=='fcv'||!ev.isPrimary)return;const s=FW/ev.target.clientWidth;fdr={id:ev.pointerId,s,x:ev.clientX*s-fcs.x,y:ev.clientY*s-fcs.y};try{ev.target.setPointerCapture(ev.pointerId)}catch(_){}});
+document.addEventListener('pointermove',ev=>{if(!fdr||ev.pointerId!==fdr.id||!fcs)return;fcs.x=ev.clientX*fdr.s-fdr.x;fcs.y=ev.clientY*fdr.s-fdr.y;drawFace()});
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,ev=>{if(fdr&&ev.pointerId===fdr.id)fdr=null});
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="fcClip" clipPathUnits="objectBoundingBox"><ellipse cx=".5" cy=".5" rx=".5" ry=".5"/></clipPath></svg>');
 function estSheet(){
   open('Arvioi ateria',`${est.img?`<label class="pick" id="pk">${shot?`<img src="${shot.url}" alt="Valittu kuva ateriasta">`:'<b>Ota tai valitse kuva</b><span>Koko lautanen näkyviin, mieluiten vinosti ylhäältä</span>'}<input type="file" id="fi" accept="image/*"></label>`:''}
   <label>${est.img?'Lisätiedot, jos haluat':'Mitä söit?'}<input id="ft" maxlength="300" placeholder="${est.img?'Esim. paistettu voissa, kastikkeena kermaa':'Esim. 2 ruisleipää juustolla ja lasi maitoa'}" value="${h(ctx.ft||'')}"></label>
@@ -875,6 +901,9 @@ const A={
   eDel(i){ctx.est.l.splice(i,1);if(!ctx.est.l.length)return close();estList()},
   eSave(){const l=ctx.est.l.filter(x=>x.g>0),m=+$('fm').value,k=dKey(fOff),b=S.docs[k];if(!l.length)return toast('Anna grammat');setDay(d=>d.push(...l.map(x=>({m,n:x.n,g:x.g,b:x.b,e:1}))));shot=null;close();toast('Ateria lisätty',()=>put(k,b||null))},
   async inst(){const e=inst;inst=null;if(e){e.prompt();await e.userChoice.catch(()=>{});keepY()}},
+  faceS(){fcs=null;faceSheet()},
+  faceOk(){const u=$('fcv').toDataURL('image/jpeg',.85);fcs=null;put('face',{d:u,at:Date.now()});close();keepY();toast('Nukke sai kasvosi')},
+  faceDel(){const o=S.docs.face;put('face',null);keepY();toast('Kasvot poistettu',()=>{put('face',o);keepY()})},
   async bkFile(){const d=new Date(),n=`kuntosali-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
     try{await dl.save({filename:n,data:backup()});saved();keepY();toast('Varmuuskopio ladattu')}catch(e){if(e.code!=='declined')toast('Lataus ei onnistunut. Käytä kopiointia.')}},
   async bkCopy(){try{await navigator.clipboard.writeText(backup());saved();keepY();toast('Varmuuskopio kopioitu. Liitä se toiseen sovellukseen.')}catch(e){open('Kopioi varmuuskopio',`<p>Valitse koko teksti ja kopioi se.</p><textarea id="bt" readonly>${h(backup())}</textarea>`);$('bt').select()}},
@@ -890,7 +919,7 @@ const A={
 const keepY=()=>{const y=scrollY;render();scrollTo(0,y)};
 function tgNote(){const v=$('te').value,b=v==='bw'?(P().bwlog||[]).slice(-1)[0]?.k:best(v),e=v!=='bw'&&ex(v);$('tn').textContent=(v==='bw'?'Kilogrammoina.':byReps(e)?(e.k==='t'?'Sekunteina yhdessä sarjassa.':'Toistoina yhdessä sarjassa.'):'Arvioituna ykkösmaksimina, kg.')+(b!=null?' Nyt '+f(b,1)+'.':'')}
 document.addEventListener('click',ev=>{const d=$('sh');if(ev.target===d)return close();const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.x)});
-document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;if(t.id==='fz'&&fcs){const r=+t.value/fcs.z;fcs.z=+t.value;fcs.x*=r;fcs.y*=r;return drawFace()}
   if(t.id==='fq')return fillFood();
   if(t.id==='fg')return fPrev();
   if(d.gc)return goalCalc();
@@ -901,7 +930,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
   if(d.k){const [i,j]=d.k.split(':').map(Number),v=num(t.value);act(a=>{const l=a.ex[i].sets,o=l[j].k;l[j].k=v==null?null:Math.max(0,v);for(let n=j+1;n<l.length;n++)if(!l[n].d&&l[n].k===o){l[n].k=l[j].k;const z=$(`k-${i}-${n}`);if(z)z.value=l[n].k==null?'':f(l[n].k)}},false)}
   if(d.r){const [i,j]=d.r.split(':').map(Number),v=num(t.value);act(a=>{a.ex[i].sets[j].r=v==null?null:Math.max(0,Math.round(v))},false)}
 });
-document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.id==='fz')return;if(t.id==='fcf'){if(t.files[0])pickFace(t.files[0]);return}
   if(t.id==='bi'&&t.files[0])return bcScan(t.files[0]);
   if(t.id==='fi'&&t.files[0]){const me=ctx;ctx.ft=$('ft').value;shrink(t.files[0]).then(x=>{if(ctx===me){shot=x;estSheet()}}).catch(()=>toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.'))}
   if(t.id==='bf'&&t.files[0])t.files[0].text().then(x=>{$('bt').value=x;A.bkRead()});
