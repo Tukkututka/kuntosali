@@ -8,4 +8,4 @@ Tekniikkaohjeet ovat suuntaa antavia, eikä valmentaja ole tarkistanut niitä.
 
 Ruokien ravintoarvot (`foods.js`): Terveyden ja hyvinvoinnin laitos, Fineli, elintarvikkeiden koostumustietokanta, versio 18, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi). Energia on muutettu kilokaloreiksi, arvot on pyöristetty ja osa riveistä jätetty pois.
 
-Fontti: Geist, SIL Open Font License (`geist-OFL.txt`).
+Fontti: Sora, SIL Open Font License (`sora-OFL.txt`).
