@@ -61,7 +61,7 @@ async function boot(){
   }
   const c=OWN?null:window.claude;
   if(!c||!c.use){state='local';loaded=true;render();return}
-  c.use('sample').then(async s=>{if(!s)return;const l=await s.limits().catch(()=>null);est={img:!!l?.images,run:(p,o)=>s.json(p,o)}}).catch(()=>{});
+  c.use('sample').then(async s=>{if(!s)return;const l=await s.limits().catch(()=>null);est={img:!!l?.images,run:(p,o)=>s.json(p,o)};if(loaded&&P()&&!inS&&!$('sh').open)keepY()}).catch(()=>{});
   c.use('downloads').then(d=>{dl=d}).catch(()=>{});
   try{
     const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
@@ -283,7 +283,7 @@ function vToday(){
   <div class="hd"><div><h1>${h(D.n.length<3?'Treeni '+D.n:D.n)}</h1><div class="stats"><div><b>${xs.length}</b><span>liikettä</span></div><div><b>${mins(xs)}</b><span>minuuttia</span></div></div></div>${figs(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}</div>
   ${e0?`<div class="first"><div><span>Ensimmäinen liike</span><b>${h(e0.name)}</b>${big?`<span>${e0.k==='bb'?plTxt(k0):e0.k==='db'?'Kummassakin kädessä':e0.k==='bw'?'Lisäpainoa':''}</span>`:`<span>${k0===0?'Oma paino riittää':'Valitset painon treenissä'}</span>`}</div><strong>${big?big+' kg':tg2(xs[f0],sg[f0])}</strong></div>`:''}
   <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<button class="alt" data-a="swapT">Vaihda treeni</button>'}</div></div>
-  <div class="in">${ds.length>1?`<div class="scr days">${ds.map((d,i)=>`<button data-a="day" data-x="${i}" aria-pressed="${i===selDay}">${h(d.n)}</button>`).join('')}</div>`:''}
+  <div class="in">${mealCard()}${ds.length>1?`<div class="scr days">${ds.map((d,i)=>`<button data-a="day" data-x="${i}" aria-pressed="${i===selDay}">${h(d.n)}</button>`).join('')}</div>`:''}
   <section class="tight"><h2>Päivän liikkeet</h2>${xs.map((s,i)=>exRow(s,selDay,tg2(s,sg[i]),kgL(ex(s.e),sg[i].k))).join('')}${coreBtn()}</section>
   <section><div class="top"><h2>Tämä viikko</h2><span class="num">${wks.length}/${p.days} treeniä</span></div>${wkStrip(wks,mon)}</section>${bkNote()}</div>`;
 }
@@ -398,6 +398,14 @@ function vFood(){
   <div class="fx" style="margin-top:${l.length?12:0}px"><button data-a="fAdd" data-x="${i}">Lisää</button>${y?`<button data-a="fCopy" data-x="${i}">Sama kuin edellisenä päivänä</button>`:''}</div></section>`}).join('')}
   <section><h2>Seitsemän päivää</h2>${on.length?`<p>Keskimäärin <b>${kc(on.reduce((a,x)=>a+x[1][0],0)/on.length)} kcal</b> ja <b>${kc(on.reduce((a,x)=>a+x[1][1],0)/on.length)} g</b> proteiinia. Mukana ${on.length===1?'yksi kirjattu päivä':on.length+' kirjattua päivää'}.</p><div class="wkn">${G?`<u style="bottom:${G.k/mx*110+22}px"></u>`:''}${wk.map(([d,s])=>`<div><b>${s[0]?kc(s[0]):''}</b><i style="height:${s[0]/mx*110}px"></i><span>${['su','ma','ti','ke','to','pe','la'][d.getDay()]}</span></div>`).join('')}</div>${G?'<p class="m">Viiva on nykyinen päivätavoitteesi.</p>':''}`:'<p>Keskiarvot tulevat tähän, kun olet kirjannut ensimmäisen aterian.</p>'}</section>
   <p class="m src">Ravintoarvot: Terveyden ja hyvinvoinnin laitos, <a href="https://fineli.fi" target="_blank" rel="noopener">Fineli</a>, versio 18, <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" target="_blank" rel="noopener">CC BY 4.0</a>. Arvot on pyöristetty.</p></div>`;
+}
+/** Etusivun kortti: päivän kalorit ja suora kirjaus jokaiselle aterialle. */
+function mealCard(){
+  const L=dayL(0),t=sumOf(L),G=P().nut;
+  return`<section class="mcard"><div class="top"><h2>Ateriat tänään</h2><button data-a="tab" data-x="ravinto">Näytä kaikki</button></div>
+  <p><b>${kc(t[0])}${G?` / ${kc(G.k)}`:''} kcal</b>, proteiinia ${kc(t[1])}${G?.p?` / ${G.p}`:''} g</p>${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/G.k*100)}%"></i></div>`:''}
+  <div class="mq">${MEALS.map((m,i)=>{const k=sumOf(L.filter(x=>x.m===i))[0];return`<button data-a="fAdd" data-x="${i}" aria-label="Lisää: ${m}"><span><b>${m}</b><small>${k?kc(k)+' kcal':'Lisää ruoka'}</small></span><i aria-hidden="true">+</i></button>`}).join('')}</div>
+  ${est?`<button class="w" style="margin-top:8px" data-a="fEst">${est.img?'Arvioi ateria kuvasta':'Arvioi ateria kuvauksesta'}</button>`:''}</section>`;
 }
 /** Viimeksi syödyt ruoat, samalla aterialla syödyt ensin. */
 function recent(m){
