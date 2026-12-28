@@ -87,6 +87,8 @@ function readBackup(t){
     const ses=w=>w&&isFinite(w.start)&&typeof w.dayName==='string'&&Array.isArray(w.ex)&&w.ex.every(x=>typeof x?.e==='string'&&Array.isArray(x.sets));
     for(const [k,d] of Object.entries(b.docs)){if(/^w_\w+$/.test(k)?ses(d)&&isFinite(d.end):/^r_\d{8}$/.test(k)?Array.isArray(d?.l)&&d.l.every(x=>typeof x?.n==='string'&&Number.isFinite(x.g)&&MEALS[x.m]&&Array.isArray(x.b)&&x.b.length===4&&x.b.every(Number.isFinite)):k==='active'&&ses(d))o[k]=d}
     const p=b.docs.profile;if(!p||!GOALS[p.goal]||!Array.isArray(p.equip)||typeof p.prog!=='string'||!isFinite(p.days))return null;
+    for(const k in o)if(k.startsWith('r_')&&!Number.isFinite(o[k].g))delete o[k].g;
+    p.bwlog=(Array.isArray(p.bwlog)?p.bwlog:[]).map(cleanBody).filter(Boolean);
     if(p.foods)p.foods=(Array.isArray(p.foods)?p.foods:[]).filter(x=>typeof x?.n==='string'&&Array.isArray(x.b)&&x.b.length===4&&x.b.every(Number.isFinite));
     if(p.nut&&!['k','p','c','f'].every(i=>Number.isFinite(p.nut[i])))delete p.nut;
     o.profile=p;return o;
@@ -313,7 +315,7 @@ function vStats(){
     const pc=cur==null?0:t.to===from?(cur===t.to?100:0):Math.max(0,Math.min(100,(cur-from)/(t.to-from)*100)),u=t.bw?'kg':unit(e);
     return`<div class="tg"><div class="top"><b>${t.bw?'Kehonpaino':h(e.name)}</b><button class="t" style="min-height:44px;margin:-10px 0" data-a="delTg" data-x="${t.id}">Poista</button></div><div class="tr"><i style="width:${pc}%"></i></div><small>${cur==null?'Ei vielä kirjauksia':'Nyt '+f(cur,1)+' '+u}, tavoite ${f(t.to)} ${u}${t.by?', '+dstr(t.by+'T12:00',{day:'numeric',month:'numeric',year:'numeric'})+' mennessä':''}</small></div>`}).join('');
   const goal=`<section><h2>Tavoitteet</h2><p>Päätavoite: <b>${GOALS[p.goal][0]}</b>, ${p.days} treeniä viikossa.</p>${tg}<div class="fx" style="margin-top:14px"><button data-a="addTg">Aseta uusi tavoite</button></div></section>`;
-  const bw=`<section><h2>Kehonpaino</h2>${(p.bwlog||[]).length>1?'<div class="rd" id="rd2"></div><svg class="ch" id="c2" role="img" aria-label="Kehonpainon kehitys"></svg>':(p.bwlog||[]).length?`<p>${f(p.bwlog[0].k)} kg, ${dstr(p.bwlog[0].d+'T12:00')}</p>`:''}<div class="g2"><input id="bw" inputmode="decimal" aria-label="Paino kilogrammoina" placeholder="kg tänään"><button data-a="saveBw">Tallenna paino</button></div></section>`;
+  const bw=`<section><h2>Kehonpaino</h2>${(p.bwlog||[]).length>1?'<div class="rd" id="rd2"></div><svg class="ch" id="c2" role="img" aria-label="Kehonpainon kehitys"></svg>':(p.bwlog||[]).length?`<p>${f(p.bwlog[0].k)} kg, ${dstr(p.bwlog[0].d+'T12:00')}</p>`:''}${bwForm()}</section>`+bcCard();
   if(!ws.length)return`<div class="hero"><div class="in"><h1>Kehitys alkaa ensimmäisestä treenistä</h1><p>Kun kirjaat sarjat, tänne piirtyvät voimatasot, ennätykset ja viikkomäärät.</p></div></div><div class="in">${goal}${bw}</div>`;
   const cnt={};ws.forEach(w=>w.ex.forEach(x=>{if(x.sets.some(s=>s.d))cnt[x.e]=(cnt[x.e]||0)+1}));
   const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(!ids.includes(chEx))chEx=ids[0];
@@ -339,14 +341,15 @@ function vStats(){
 let histN=10;
 function drawCharts(){
   const p=P(),b=p.bwlog||[];CHART.c2={pts:b.map(x=>[+new Date(x.d+'T12:00'),x.k]),u:'kg',rd:'rd2',goal:(p.targets||[]).find(t=>t.bw)?.to};
-  ['c1','c2'].forEach(id=>{const s=$(id);if(s)drawLine(s,CHART[id])});
+  const M=BM[bcSel];CHART.c3={pts:b.filter(x=>bodyVal(x,bcSel)!=null).map(x=>[+new Date(x.d+'T12:00'),bodyVal(x,bcSel)]),u:M.u,rd:'rd3',d:M.d};
+  ['c1','c2','c3'].forEach(id=>{const s=$(id);if(s)drawLine(s,CHART[id])});
 }
 function drawLine(svg,c){
   const W=svg.clientWidth||340,H=210,L=44,R=14,T=14,B=26,P0=c.pts,rd=$(c.rd);if(!P0.length){svg.style.display='none';return}
   const ys=P0.map(p=>p[1]).concat(c.goal??[]),mn=Math.min(...ys),mx=Math.max(...ys),pad=(mx-mn)*.12||Math.max(1,mx*.05);
   const y0=Math.max(0,mn-pad),y1=mx+pad,x0=P0[0][0],x1=P0[P0.length-1][0];
   const X=t=>x1===x0?(L+W-R)/2:L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
-  let g='';for(let i=0;i<4;i++){const v=y0+(y1-y0)*i/3;g+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${f(v,y1-y0<5?1:0)}</text>`}
+  let g='';for(let i=0;i<4;i++){const v=y0+(y1-y0)*i/3;g+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${f(v,c.d>2?3:y1-y0<.6?2:y1-y0<5?1:0)}</text>`}
   if(c.goal!=null)g+=`<path d="M${L} ${Y(c.goal)}H${W-R}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(c.goal)-5}">Tavoite</text>`;
   const ds=t=>dstr(t,{day:'numeric',month:'numeric'});
   g+=`<text x="${L}" y="${H-6}">${x1===x0?'':ds(x0)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${ds(x1)}</text>`;
@@ -354,7 +357,7 @@ function drawLine(svg,c){
   g+=`<path d="${P0.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join('')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
   if(P0.length<25)P0.forEach(p=>g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`);
   svg.innerHTML=g+'<g class="cur"></g>';
-  const show=i=>{const p=P0[i],d=p[1]-P0[0][1];rd.innerHTML=`<b>${f(p[1],1)} ${c.u}</b> ${dstr(p[0])}${i?`, ${d>=0?'+':'−'}${f(Math.abs(d),1)} alusta`:''}`;
+  const show=i=>{const p=P0[i],d=p[1]-P0[0][1];rd.innerHTML=`<b>${f(p[1],c.d||1)} ${c.u}</b> ${dstr(p[0])}${i?`, ${d>=0?'+':'−'}${f(Math.abs(d),c.d||1)} alusta`:''}`;
     svg.querySelector('.cur').innerHTML=`<path d="M${X(p[0])} ${T}V${H-B}" stroke="var(--mut)"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`};
   show(P0.length-1);
   svg.onpointermove=svg.onpointerdown=ev=>{const x=ev.clientX-svg.getBoundingClientRect().left;let b=0;P0.forEach((p,i)=>{if(Math.abs(X(p[0])-x)<Math.abs(X(P0[b][0])-x))b=i});show(b)};
@@ -366,6 +369,7 @@ function vSet(){
   <p class="m">Tavoite muuttaa ohjelmien suositusjärjestystä, ei nykyistä ohjelmaasi.</p>
   <h3 style="margin:18px 0 8px">Treenejä viikossa</h3><div class="seg">${[1,2,3,4,5,6,7].map(n=>`<button data-a="days" data-x="${n}" aria-pressed="${p.days===n}">${n}</button>`).join('')}</div>
   <h3 style="margin:18px 0 8px">Salikokemus</h3><div class="opts">${LVL.map((l,i)=>opt('lvl',i,p.level===i,l)).join('')}</div></section>
+  <section><h2>Paino, pituus ja kalorit</h2><p>${wNow()?`Paino ${f(wNow(),1)} kg${wGoal()?`, tavoite ${f(wGoal(),1)} kg`:''}${p.nut?`, ${kc(p.nut.k)} kcal päivässä`:''}.`:'Täytä tietosi, niin saat arvion päivän kaloritarpeesta.'}</p><button data-a="fGoal">Muokkaa tietoja</button></section>
   <section><h2>Salini laitteet</h2><p>Poista rasti laitteesta, jota salilla ei ole. Ohjelman liikkeet vaihtuvat heti lähimpään vastaavaan.</p>
   <div class="seg">${Object.entries(PRESET).map(([k,x])=>`<button data-a="pre" data-x="${k}">${x[0]}</button>`).join('')}</div>
   ${EQG.map(([g,l])=>`<h3 style="margin:16px 0 4px">${g}</h3>${l.map(q=>`<label class="chk"><input type="checkbox" id="q-${q}" data-eq="${q}" ${p.equip.includes(q)?'checked':''}>${EQ[q]}</label>`).join('')}`).join('')}
@@ -378,34 +382,108 @@ function vSet(){
 }
 /* ---------- Ravinto ---------- */
 const MEALS=['Aamupala','Lounas','Päivällinen','Välipalat'],MAC=['Proteiini','Hiilihydraatit','Rasva'];
+let wOff=0; // ravinnon viikko: 0 = viimeiset 7 päivää
 let fOff=0; // näytettävä päivä: 0 = tänään, -1 = eilen
 const dKey=o=>{const d=addD(day0(Date.now()),o);return'r_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
 const dayL=o=>S.docs[dKey(o)]?.l||[];
-const setDay=(fn,o=fOff)=>{const l=clone(dayL(o));fn(l);put(dKey(o),l.length?{l,at:Date.now()}:null)};
+const setDay=(fn,o=fOff)=>{const l=clone(dayL(o));fn(l);const g=o===0?P().nut?.k:dayG(o);put(dKey(o),l.length?{l,at:Date.now(),...(g?{g}:{})}:null)};
+/** Päivän kaloritavoite. Menneille päiville käytetään sitä tavoitetta, joka oli silloin voimassa. */
+const dayG=o=>(o&&S.docs[dKey(o)]?.g)||P().nut?.k;
+const wNow=()=>(P().bwlog||[]).slice(-1)[0]?.k??P().nut?.w,wGoal=()=>(P().targets||[]).find(t=>t.bw)?.to;
+/** Ero tavoitteeseen sanoina. Alle 50 kalorin ero on tavoitteessa. */
+const offTxt=d=>Math.abs(d)<50?'tavoitteessa':d<0?kc(-d)+' alle':kc(d)+' yli';
+const today=()=>dKey(0).slice(2).replace(/(....)(..)(..)/,'$1-$2-$3');
+const logW=(p,k,r)=>{const d=today(),o=(p.bwlog||[]).find(x=>x.d===d),q=r??o?.r;p.bwlog=(p.bwlog||[]).filter(x=>x.d!==d);p.bwlog.push({d,k,...(q?{r:q}:{}),...(o?.m?{m:o.m}:{})});p.bwlog.sort((a,b)=>a.d<b.d?-1:1);p.targets?.forEach(t=>{if(t.bw&&t.from==null)t.from=k})};
 const kc=n=>f(Math.round(n),0),gr=n=>f(n,n<10?1:0);
 const gTxt=x=>x.q1?'':gr(x.g)+' g';
 function vFood(){
-  const L=dayL(fOff),t=sumOf(L),G=P().nut,left=G?G.k-t[0]:0;
+  const L=dayL(fOff),t=sumOf(L),G=P().nut,gk=dayG(fOff),left=G?gk-t[0]:0;
   const name=fOff===0?'Tänään':fOff===-1?'Eilen':dstr(addD(Date.now(),fOff),{weekday:'long',day:'numeric',month:'numeric'});
-  const wk=[...Array(7)].map((_,i)=>{const o=fOff-6+i;return[addD(Date.now(),o),sumOf(dayL(o))]}),on=wk.filter(x=>x[1][0]>0),mx=Math.max(G?.k||0,...wk.map(x=>x[1][0]),1);
   return`<div class="hero"><div class="in"><div class="dnav"><button data-a="fDay" data-x="-1" aria-label="Edellinen päivä">‹</button><h1>${h(name[0].toUpperCase()+name.slice(1))}</h1><button data-a="fDay" data-x="1" aria-label="Seuraava päivä" ${fOff>=0?'disabled':''}>›</button></div></div></div><div class="in">
-  <section class="nsum"><div class="top"><div><b class="big">${kc(t[0])}</b> kcal${G?`<p>${left>=0?`Jäljellä ${kc(left)}`:`${kc(-left)} yli tavoitteen`}, tavoite ${kc(G.k)}</p>`:'<p>Syöty tänä päivänä</p>'}</div><button data-a="fGoal">${G?'Tavoite':'Aseta tavoite'}</button></div>
-  ${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/G.k*100)}%"></i></div>`:''}
+  <section class="nsum"><div class="top"><div><b class="big">${kc(t[0])}</b> kcal${G?`<p>${left>=0?(fOff?`${kc(left)} alle tavoitteen`:`Jäljellä ${kc(left)}`):`${kc(-left)} yli tavoitteen`}, tavoite ${kc(gk)}</p>`:'<p>Syöty tänä päivänä</p>'}</div><button data-a="fGoal">${G?'Tavoite':'Aseta tavoite'}</button></div>
+  ${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/gk*100)}%"></i></div>`:''}
   <div class="mac">${MAC.map((m,i)=>{const g=G&&[G.p,G.c,G.f][i];return`<div><span>${m}</span><b>${kc(t[i+1])}${g?`<small> / ${g}</small>`:''} g</b>${g?`<div class="pbar"><i style="width:${Math.min(100,t[i+1]/g*100)}%"></i></div>`:''}</div>`}).join('')}</div></section>
   ${est?`<button class="p w shot" data-a="fEst">${ico('M4 8h3l1.500-2.500h7L17 8h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z')}${est.img?'Arvioi ateria kuvasta':'Arvioi ateria kuvauksesta'}</button>`:''}
   ${MEALS.map((m,i)=>{const l=L.map((x,j)=>[x,j]).filter(x=>x[0].m===i),y=!l.length&&dayL(fOff-1).some(x=>x.m===i);return`<section class="meal"><div class="top"><h2>${m}</h2>${l.length?`<span class="num">${kc(sumOf(l.map(x=>x[0]))[0])} kcal</span>`:''}</div>
   ${l.map(([x,j])=>`<button class="row" data-a="fItem" data-x="${j}"><span class="nm"><b>${h(x.n)}</b><small>${[gTxt(x),'proteiinia '+gr(totOf(x)[1])+' g'].filter(Boolean).join(', ')}</small></span><span class="num">${kc(totOf(x)[0])}</span></button>`).join('')}
   <div class="fx" style="margin-top:${l.length?12:0}px"><button data-a="fAdd" data-x="${i}">Lisää</button>${y?`<button data-a="fCopy" data-x="${i}">Sama kuin edellisenä päivänä</button>`:''}</div></section>`}).join('')}
-  <section><h2>Seitsemän päivää</h2>${on.length?`<p>Keskimäärin <b>${kc(on.reduce((a,x)=>a+x[1][0],0)/on.length)} kcal</b> ja <b>${kc(on.reduce((a,x)=>a+x[1][1],0)/on.length)} g</b> proteiinia. Mukana ${on.length===1?'yksi kirjattu päivä':on.length+' kirjattua päivää'}.</p><div class="wkn">${G?`<u style="bottom:${G.k/mx*110+22}px"></u>`:''}${wk.map(([d,s])=>`<div><b>${s[0]?kc(s[0]):''}</b><i style="height:${s[0]/mx*110}px"></i><span>${['su','ma','ti','ke','to','pe','la'][d.getDay()]}</span></div>`).join('')}</div>${G?'<p class="m">Viiva on nykyinen päivätavoitteesi.</p>':''}`:'<p>Keskiarvot tulevat tähän, kun olet kirjannut ensimmäisen aterian.</p>'}</section>
+  ${weekCard()}${bodyCard()}
   <p class="m src">Ravintoarvot: Terveyden ja hyvinvoinnin laitos, <a href="https://fineli.fi" target="_blank" rel="noopener">Fineli</a>, versio 18, <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" target="_blank" rel="noopener">CC BY 4.0</a>. Arvot on pyöristetty.</p></div>`;
 }
 /** Etusivun kortti: päivän kalorit ja suora kirjaus jokaiselle aterialle. */
 function mealCard(){
   const L=dayL(0),t=sumOf(L),G=P().nut;
   return`<section class="mcard"><div class="top"><h2>Ateriat tänään</h2><button data-a="tab" data-x="ravinto">Näytä kaikki</button></div>
-  <p><b>${kc(t[0])}${G?` / ${kc(G.k)}`:''} kcal</b>, proteiinia ${kc(t[1])}${G?.p?` / ${G.p}`:''} g</p>${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/G.k*100)}%"></i></div>`:''}
+  <p><b>${kc(t[0])}${G?` / ${kc(G.k)}`:''} kcal</b>, proteiinia ${kc(t[1])}${G?.p?` / ${G.p}`:''} g${G?`. ${t[0]>G.k?kc(t[0]-G.k)+' kcal yli tavoitteen':'Jäljellä '+kc(G.k-t[0])+' kcal'}`:''}</p>${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/G.k*100)}%"></i></div>`:''}
   <div class="mq">${MEALS.map((m,i)=>{const k=sumOf(L.filter(x=>x.m===i))[0];return`<button data-a="fAdd" data-x="${i}" aria-label="Lisää: ${m}"><span><b>${m}</b><small>${k?kc(k)+' kcal':'Lisää ruoka'}</small></span><i aria-hidden="true">+</i></button>`}).join('')}</div>
   ${est?`<button class="w" style="margin-top:8px" data-a="fEst">${est.img?'Arvioi ateria kuvasta':'Arvioi ateria kuvauksesta'}</button>`:''}</section>`;
+}
+/** Seitsemän päivän syönti ja ero päivätavoitteeseen. Kesken oleva päivä ei ole mukana erossa. */
+function weekCard(){
+  const G=P().nut,wk=[...Array(7)].map((_,i)=>{const o=wOff*7-6+i;return{o,d:addD(Date.now(),o),s:sumOf(dayL(o)),g:dayG(o)}}),on=wk.filter(x=>x.s[0]>0),done=on.filter(x=>x.o<0),mx=Math.max(G?.k||0,...wk.map(x=>x.s[0]),1);
+  const df=done.reduce((a,x)=>a+x.s[0]-x.g,0),sd=d=>dstr(d,{day:'numeric',month:'numeric'}),avg=i=>kc(on.reduce((a,x)=>a+x.s[i],0)/on.length);
+  return`<section><div class="top wnav"><button data-a="fWk" data-x="-1" aria-label="Edellinen viikko">‹</button><h2>${wOff?sd(wk[0].d)+'–'+sd(wk[6].d):'Viimeiset 7 päivää'}</h2><button data-a="fWk" data-x="1" aria-label="Seuraava viikko" ${wOff>=0?'disabled':''}>›</button></div>
+  ${on.length?`${G&&done.length?`<div class="dsum"><b>${Math.abs(df)<50?'Tavoitteessa':kc(Math.abs(df))+' kcal '+(df<0?'alle':'yli')}</b><span>${Math.abs(df)<50?'':'tavoitteen '}yhteensä, ${done.length===1?'yksi kirjattu päivä':done.length+' kirjattua päivää'}</span></div>`:''}
+  <p>Keskimäärin <b>${avg(0)} kcal</b> ja <b>${avg(1)} g</b> proteiinia päivässä.</p>
+  <div class="wkn">${G?`<u style="bottom:${G.k/mx*110+22}px"></u>`:''}${wk.map(({d,s})=>`<div><b>${s[0]?kc(s[0]):''}</b><i style="height:${s[0]/mx*110}px"></i><span>${['su','ma','ti','ke','to','pe','la'][d.getDay()]}</span></div>`).join('')}</div>${G?'<p class="m">Viiva on nykyinen päivätavoitteesi.</p>':''}
+  ${G?`<h3 style="margin:18px 0 2px">Ero päivätavoitteeseen</h3>${wk.slice().reverse().map(x=>`<button class="row" data-a="fGo" data-x="${x.o}"><span class="nm"><b>${x.o===0?'Tänään':x.o===-1?'Eilen':h(dstr(x.d))}</b><small>${x.s[0]?`${kc(x.s[0])} / ${kc(x.g)} kcal`:'Ei kirjauksia'}</small></span><span class="num">${!x.s[0]?'–':x.o===0?(x.s[0]>x.g?kc(x.s[0]-x.g)+' yli':'jäljellä '+kc(x.g-x.s[0])):offTxt(x.s[0]-x.g)}</span></button>`).join('')}<p class="m">Tämä päivä on vielä kesken, joten se ei ole mukana yhteissummassa. Yksittäisen päivän ero ei haittaa, viikko ratkaisee.</p>`:'<p class="m">Aseta tavoite, niin näet, paljonko jäät sen alle tai menet yli.</p>'}`:'<p>Ei kirjattuja aterioita näiltä päiviltä.</p>'}</section>`;
+}
+/** Painon ja rasvaprosentin kirjaus sekä aiemmat mittaukset. */
+function bwForm(){
+  const l=(P().bwlog||[]).slice().reverse();
+  return`<div class="g2 bwf"><label>Paino tänään, kg<input id="bw" inputmode="decimal"></label><label>Rasvaprosentti<input id="br" inputmode="decimal" placeholder="Vapaaehtoinen"></label></div><button class="w" data-a="saveBw">Tallenna mittaus</button><button class="w" style="margin-top:8px" data-a="bcOpen">Lisää InBody-mittaus</button>
+  ${l.length?`<details><summary>Mittaukset (${l.length})</summary>${l.map(x=>{const n=Object.keys(x.m||{}).length;return`<button class="row" data-a="bcOpen" data-x="${h(x.d)}"><span class="nm"><b>${f(x.k,1)} kg${x.r?`, rasvaa ${f(x.r,1)} %`:''}</b><small>${dstr(x.d+'T12:00',{weekday:'short',day:'numeric',month:'numeric',year:'numeric'})}${n?`, ${n} muuta arvoa`:''}</small></span><span class="lnk">Muokkaa</span></button>`}).join('')}</details>`:''}`;
+}
+/** Kehonkoostumuksen arvot: viimeisin, muutos edelliseen ja valitun arvon käyrä. */
+let bcSel='r';
+function bcCard(){
+  const b=P().bwlog||[],ids=Object.keys(BM).filter(i=>b.some(x=>bodyVal(x,i)!=null));
+  if(!ids.length)return'';if(!ids.includes(bcSel))bcSel=ids[0];
+  const row=i=>{const v=b.filter(x=>bodyVal(x,i)!=null),z=v[v.length-1],a=v[v.length-2],M=BM[i],df=a?bodyVal(z,i)-bodyVal(a,i):0;return`<button class="row" data-a="bcSel" data-x="${i}" aria-pressed="${i===bcSel}"><span class="nm"><b>${M.n}</b><small>${a?(Math.abs(df)<.5*10**-M.d?'Ei muutosta':(df>0?'+':'−')+f(Math.abs(df),M.d)+' edellisestä'):'Ensimmäinen mittaus'}</small></span><span class="num">${f(bodyVal(z,i),M.d)} ${M.u}</span></button>`};
+  const top=BCG[0][1].map(x=>x[0]).filter(i=>ids.includes(i)),rest=ids.filter(i=>!top.includes(i));
+  return`<section><h2>Kehonkoostumus</h2><h3 style="margin:4px 0">${BM[bcSel].n}</h3><div class="rd" id="rd3"></div><svg class="ch" id="c3" role="img" aria-label="${BM[bcSel].n}, kehitys"></svg><p class="m">Paina arvoa, niin näet sen kehityksen käyränä.</p>
+  ${top.map(row).join('')}${rest.length?`<details ${rest.includes(bcSel)?'open':''}><summary>Kaikki arvot (${ids.length})</summary>${rest.map(row).join('')}</details>`:''}
+  <p class="m" style="margin-top:12px">Vertaa mittauksia, jotka on tehty samalla laitteella ja samaan aikaan päivästä. Laitteiden arvoissa on eroja, joten suunta kertoo enemmän kuin yksi luku.</p></section>`;
+}
+const bcRead=()=>{const o={d:$('bd').value,k:num($('bk').value),m:{}};for(const i in BM){const v=num($('b-'+i).value);if(v!=null){if(i==='r')o.r=v;else o.m[i]=v}}return o};
+/** Mittauksen lomake. x = täytettävät arvot, old = muokattavan mittauksen päivä. */
+function bcSheet(x,old,note){
+  ctx={old};const inp=([i,n,ab,u,,,d],g)=>`<label>${n}${u?', '+u:''}${g<3&&ab!=='InBody Score'?`<small>${ab}</small>`:''}<input id="b-${i}" inputmode="decimal" value="${bodyVal(x,i)!=null?f(bodyVal(x,i),3).replace(/\s/g,''):''}"></label>`;
+  open(old?'Muokkaa mittausta':'Lisää mittaus',`${note?`<p class="tip"><span>${h(note)}</span></p>`:''}${est?.img&&!old?`<label class="btn w pickb">Lue arvot raportin kuvasta<input type="file" id="bi" accept="image/*"></label><p class="m">Kuva lähetetään Claudelle lukemista varten. Sitä ei tallenneta sovellukseen. Peitä nimesi, jos et halua lähettää sitä.</p>`:''}
+  <p>Täytä ne arvot, jotka raportissasi on. Vain päivä ja paino ovat pakollisia.</p><div class="g2"><label>Päivä<input id="bd" type="date" max="${today()}" value="${h(x.d||today())}"></label><label>Paino, kg<input id="bk" inputmode="decimal" value="${x.k!=null?f(x.k):''}"></label></div>
+  ${BCG.map(([g,l],i)=>{const has=l.some(z=>bodyVal(x,z[0])!=null),b=`<div class="g2 bcg">${l.map(z=>inp(z,i)).join('')}</div>`;return i?`<details ${has?'open':''}><summary>${g}</summary>${b}</details>`:`<h3 style="margin:16px 0 8px">${g}</h3>${b}`}).join('')}
+  <button class="p w" style="margin-top:16px" data-a="bcSave">Tallenna</button>${old?`<button class="t dan w" data-a="delBw" data-x="${h(old)}">Poista mittaus</button>`:''}`);
+}
+async function bcScan(file){
+  const C=estC=new AbortController(),keepV=bcRead(),me=ctx;let g;
+  try{g=await shrink(file,2000)}catch(e){return toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.')}
+  if(ctx!==me)return;const cx=ctx={scan:1};
+  open('Luetaan raporttia',`<div class="pick"><img src="${g.url}" alt="Valittu kuva raportista"></div><p role="status">Claude lukee arvot kuvasta. Tässä voi mennä minuutti.</p><button class="w" data-a="bcStop">Keskeytä</button>`);
+  let r;try{r=await est.run(READ(),{images:g.blob,signal:C.signal})}catch(e){if(C.signal.aborted||ctx!==cx)return;bcSheet(keepV);return toast(ERR[e?.code]||'Lukeminen ei onnistunut. Yritä uudelleen.')}
+  if(C.signal.aborted||ctx!==cx||!$('sh').open)return;
+  const x={d:/^\d{4}-\d\d-\d\d$/.test(r?.pvm)&&!isNaN(new Date(r.pvm+'T12:00'))&&r.pvm<=today()?r.pvm:keepV.d,k:typeof r?.paino==='number'&&r.paino>=20&&r.paino<=400?r.paino:keepV.k,r:keepV.r,m:{...keepV.m}};let n=0;
+  for(const i in BM){const v=r?.arvot?.[i];if(inR(i,v)){n++;if(i==='r')x.r=v;else x.m[i]=v}}
+  bcSheet(x,null,n?`Claude luki kuvasta ${n===1?'yhden arvon':n+' arvoa'}. Vertaa lukuja raporttiin ennen tallennusta.`:'Kuvasta ei löytynyt arvoja. Kokeile tarkempaa kuvaa tai täytä arvot itse.');
+}
+/** Paino, tavoitepaino ja arvioitu kaloritarve. */
+function bodyCard(){
+  const G=P().nut,w=wNow(),tw=wGoal(),ok=G?.age&&G.h&&G.act&&w&&G.age>=18,use=ok?needOf({...G,w}):null,wks=use&&tw?weeksTo(w,tw,G.k-use):null;
+  const r=(a,b,c)=>`<div class="row"><span class="nm"><b>${a}</b>${c?`<small>${c}</small>`:''}</span><span class="num">${b}</span></div>`;
+  const fl=(P().bwlog||[]).filter(x=>x.r),fz=fl[fl.length-1],fd=fl.length>1?fz.r-fl[0].r:0;
+  return`<section><div class="top"><h2>Paino ja kaloritarve</h2><button data-a="fGoal">${G||w?'Muokkaa':'Täytä'}</button></div>
+  ${w||G?`${w?r('Paino',f(w,1)+' kg',G?.h?'Pituus '+f(G.h)+' cm':''):''}${tw?r('Tavoitepaino',f(tw,1)+' kg',w?(Math.abs(tw-w)<.05?'Saavutettu':`${f(Math.abs(tw-w),1)} kg jäljellä${wks?`, tällä tavoitteella noin ${wks===1?'viikko':wks+' viikkoa'}`:''}`):''):''}${fz?r('Rasvaprosentti',f(fz.r,1)+' %',`Rasvatonta painoa ${f(fz.k*(1-fz.r/100),1)} kg${Math.abs(fd)>=.05?`, ${f(Math.abs(fd),1)} prosenttiyksikköä ${fd<0?'vähemmän':'enemmän'} kuin alussa`:''}`):''}${use?r('Kaloritarve päivässä','noin '+kc(use),'Arvio, jolla paino pysyy samana'):''}${G?r('Päivätavoite',kc(G.k),use?(Math.abs(G.k-use)<50?'Sama kuin tarve':`${kc(Math.abs(G.k-use))} ${G.k<use?'alle':'yli'} tarpeen`):''):''}
+  ${ok&&G.w&&Math.abs(w-G.w)>=2?`<p class="tip" style="margin-top:12px"><span>Painosi on muuttunut ${f(Math.abs(w-G.w),1)} kg tavoitteen laskemisen jälkeen.</span></p><button class="w" data-a="fGoal" data-x="uusi">Laske tavoite uudelleen</button>`:''}`:'<p>Täytä paino, pituus ja tavoitepaino, niin saat arvion päivän kaloritarpeesta.</p>'}
+  ${bwForm()}</section>`;
+}
+/** Laskee kaloritarpeen lomakkeen tiedoista. Käsin muutettuja tavoitelukuja ei korvata. */
+function goalCalc(force){
+  const v={age:num($('ga').value),h:num($('gh').value),w:num($('gw').value),tw:num($('gt').value),sex:$('gs').value,act:+$('gc').value,goal:P().goal},b=$('gn'),full=v.age&&v.h>=120&&v.h<=230&&v.w>=30&&v.w<=300&&v.age<=100;
+  ctx.calc=null;
+  if(!full){b.innerHTML='<span>Täytä ikä, pituus ja paino, niin näet arvion kaloritarpeestasi.</span>';return}
+  if(v.age<18){b.innerHTML='<span>Laskuri on tehty aikuisille. Kasvavan energiantarve on yksilöllinen, joten kysy sopiva määrä kouluterveydenhoitajalta tai ravitsemusterapeutilta.</span>';return}
+  const g=ctx.calc=calcGoal(v),low=v.tw&&v.tw<minW(v.h),d=g.k-g.use,n=v.tw?weeksTo(v.w,v.tw,d):null;
+  if(force||!ctx.own){for(const [i,k] of [['tk','k'],['tp','p'],['tc','c'],['tf','f']])$(i).value=g[k];ctx.own=false}
+  b.innerHTML=`<span><b>Kaloritarpeesi on noin ${kc(g.use)} kcal päivässä.</b> ${low?`Tavoitepaino on pituudellesi alle normaalipainon alarajan (${minW(v.h)} kg), joten sovellus ei laske sille kalorivajetta. Keskustele tavoitteesta lääkärin tai ravitsemusterapeutin kanssa.`:`Ehdotus tavoitteeksi: ${kc(g.k)} kcal${Math.abs(d)<50?'':`, eli ${kc(Math.abs(d))} ${d<0?'alle':'yli'} tarpeen`}${n?`. Tavoitepainoon menee arviolta ${n===1?'viikko':n+' viikkoa'}`:''}.`}</span>`;
 }
 /** Viimeksi syödyt ruoat, samalla aterialla syödyt ensin. */
 function recent(m){
@@ -432,8 +510,8 @@ const fGram=()=>ctx.food.q1?100:num($('fg')?.value);
 function fPrev(){const t=totOf({b:ctx.food.b,g:fGram()||0});$('fp').innerHTML=['kcal','proteiinia','hiilihydr.','rasvaa'].map((n,i)=>`<div><b>${i?gr(t[i])+' g':kc(t[0])}</b>${n}</div>`).join('');document.querySelectorAll('[data-a=fG]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.x===fGram()))}
 /* Aterian arvio kuvasta tai kuvauksesta */
 let shot=null,estC=null;
-async function shrink(file){
-  const i=await createImageBitmap(file,{imageOrientation:'from-image'}),z=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');
+async function shrink(file,max=1280){
+  const i=await createImageBitmap(file,{imageOrientation:'from-image'}),z=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');
   c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   return{url:c.toDataURL('image/jpeg',.85),blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.85))};
 }
@@ -580,7 +658,7 @@ function csv(){const q=s=>'"'+String(s??'').replace(/^[=+@-]/,"'$&").replace(/"/
 
 /* ---------- Toiminnot ---------- */
 const A={
-  tab(x){fOff=0;if(location.hash.slice(1)!==x)location.hash=x;selDay=null;lastV='';render()},
+  tab(x){fOff=wOff=0;if(location.hash.slice(1)!==x)location.hash=x;selDay=null;lastV='';render()},
   close,undo(){if(undo)undo();undo=null;$('toast').className='';render()},
   oGoal(x){O.goal=x;O.pick=null;render()},oDays(x){O.days=+x;O.pick=null;render()},oLvl(x){O.level=+x;O.pick=null;render()},
   oPre(x){O.pre=x;O.equip=PRESET[x][1];O.pick=null;render()},oPick(x){O.pick=x;render()},
@@ -695,7 +773,17 @@ const A={
   moreH(){histN+=20;const y=scrollY;render();scrollTo(0,y)},viewW:wSheet,
   editW(){if(S.docs.active)return toast('Lopeta ensin kesken oleva treeni');const w=works().find(x=>x.id===ctx.id);put('active',{...clone(S.docs[ctx.id]),editId:w.id});close();inS=true;openI=0;render()},
   delW(){const id=ctx.id,b=S.docs[id];put(id,null);close();render();toast('Treeni poistettu',()=>put(id,b))},
-  saveBw(){const k=num($('bw').value);if(!k||k<20||k>400)return toast('Anna paino kilogrammoina');const n=new Date(),d=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;setP(p=>{p.bwlog=(p.bwlog||[]).filter(x=>x.d!==d);p.bwlog.push({d,k});p.targets?.forEach(t=>{if(t.bw&&t.from==null)t.from=k})});render();toast('Paino tallennettu')},
+  saveBw(){const r=num($('br').value),t=(P().bwlog||[]).slice(-1)[0],k=num($('bw').value)??(r!=null&&t?.d===today()?t.k:null);
+    if(!k||k<20||k>400)return toast('Anna paino kilogrammoina');if(r!=null&&(r<2||r>75))return toast('Anna rasvaprosentti väliltä 2–75');setP(p=>logW(p,k,r));keepY();toast('Mittaus tallennettu')},
+  delBw(d){const b=clone(P());setP(p=>{p.bwlog=p.bwlog.filter(x=>x.d!==d)});close();toast('Mittaus poistettu',()=>put('profile',b))},
+  bcOpen(d){const x=d&&(P().bwlog||[]).find(x=>x.d===d);bcSheet(x||{},x?d:null)},
+  bcSel(i){bcSel=i;keepY()},bcStop(){estC?.abort();bcSheet({})},
+  bcSave(){const x=bcRead(),bad=Object.keys(BM).find(i=>bodyVal(x,i)!=null&&!inR(i,bodyVal(x,i)));
+    if(!/^\d{4}-\d\d-\d\d$/.test(x.d)||x.d>today())return toast('Valitse päivä, enintään tämä päivä');if(!x.k||x.k<20||x.k>400)return toast('Anna paino kilogrammoina');
+    if(bad){const e=$('b-'+bad);e.closest('details')?.setAttribute('open','');e.focus();return toast(`Tarkista: ${BM[bad].n}. Sallittu väli on ${f(BM[bad].lo,3)}–${f(BM[bad].hi,3)}.`)}
+    const c=cleanBody(x),old=ctx.old,b=clone(P()),o=(b.bwlog||[]).find(y=>y.d===x.d&&y.d!==old);
+    setP(p=>{p.bwlog=(p.bwlog||[]).filter(y=>y.d!==x.d&&y.d!==old);p.bwlog.push(o?{...o,...c,...(o.m||c.m?{m:{...o.m,...c.m}}:{})}:c);p.bwlog.sort((a,b)=>a.d<b.d?-1:1);p.targets?.forEach(t=>{if(t.bw&&t.from==null)t.from=c.k})});
+    close();toast('Mittaus tallennettu',()=>put('profile',b))},
   addTg(){const used=[...new Set([...daysOf(P().prog).flatMap(d=>resolve(d).map(s=>s.e)),...works().flatMap(w=>w.ex.map(x=>x.e))])];
     open('Uusi tavoite',`<label>Mitä tavoittelet?<select id="te"><option value="bw">Kehonpaino</option>${used.map(i=>`<option value="${h(i)}" ${i===(chEx||used[0])?'selected':''}>${h(ex(i).name)}</option>`).join('')}</select></label><p class="m" id="tn"></p><div class="g2"><label>Tavoite<input id="tv" inputmode="decimal"></label><label>Mihin mennessä<input id="tb" type="date"></label></div><button class="p w" data-a="mkTg">Tallenna tavoite</button>`);tgNote()},
   mkTg(){const e=$('te').value,to=num($('tv').value);if(!to||to<=0)return toast('Anna tavoite numerona');const bw=e==='bw';setP(p=>{p.targets=(p.targets||[]).filter(t=>bw?!t.bw:t.e!==e);p.targets.push({id:uid(),...(bw?{bw:true}:{e}),to,by:$('tb').value||'',from:(bw?(p.bwlog||[]).slice(-1)[0]?.k:best(e))??null})});if(!bw&&best(e)!=null)chEx=e;close();render();toast('Tavoite asetettu')},
@@ -716,18 +804,23 @@ const A={
     const x={n,b:b.map((v,i)=>i?Math.max(0,Math.min(100,v||0)):v)};setP(p=>{p.foods=[...(p.foods||[]).filter(o=>o.n!==n),x]});amtSheet(x)},
   fQuick(){open('Pelkät kalorit',`<label>Kalorit, kcal<input id="qk" inputmode="numeric"></label><label>Proteiini, g (vapaaehtoinen)<input id="qp" inputmode="decimal"></label><label>Nimi (vapaaehtoinen)<input id="qn" maxlength="60"></label>${mealSel(ctx.fm)}<button class="p w" data-a="fQs">Lisää</button>`)},
   fQs(){const k=num($('qk').value);if(!k||k<=0||k>10000)return toast('Anna kalorit');const n=$('qn').value.trim()||'Pikakirjaus',m=+$('fm').value;setDay(l=>l.push({m,n,g:100,b:[k,Math.max(0,num($('qp').value)||0),0,0],q1:1}));close();toast('Lisätty')},
-  fGoal(){const g=P().nut||{},w=g.w||(P().bwlog||[]).slice(-1)[0]?.k;
-    open('Päivätavoite',`<div class="g2"><label>Ikä<input id="ga" inputmode="numeric" value="${g.age??''}"></label><label>Pituus, cm<input id="gh" inputmode="numeric" value="${g.h??''}"></label><label>Paino, kg<input id="gw" inputmode="decimal" value="${w?f(w):''}"></label><label>Sukupuoli<select id="gs">${[['x','En kerro'],['n','Nainen'],['m','Mies']].map(([k,n])=>`<option value="${k}" ${k===g.sex?'selected':''}>${n}</option>`).join('')}</select></label></div>
-    <label>Arki ja liikunta yhteensä<select id="gc">${[[1.4,'Istumista, vähän liikuntaa'],[1.6,'Istumista ja 2–4 treeniä viikossa'],[1.75,'Paljon liikkumista tai 5–6 treeniä'],[1.9,'Raskas työ ja treenit']].map(([k,n])=>`<option value="${k}" ${k===(g.act||1.6)?'selected':''}>${n}</option>`).join('')}</select></label>
-    <button class="w" data-a="gCalc">Laske ehdotus</button><p class="m" id="gn" style="margin:10px 0 16px">Laskuri käyttää päätavoitettasi: ${GOALS[P().goal][0].toLowerCase()}. Voit myös kirjoittaa omat luvut suoraan alle.</p>
-    <div class="g2">${[['tk','Kalorit, kcal',g.k],['tp','Proteiini, g',g.p],['tc','Hiilihydraatit, g',g.c],['tf','Rasva, g',g.f]].map(([i,n,v])=>`<label>${n}<input id="${i}" inputmode="numeric" value="${v??''}"></label>`).join('')}</div><button class="p w" data-a="gSave">Tallenna tavoite</button>${g.k?'<button class="t dan w" data-a="gDel">Poista tavoite</button>':''}`)},
-  gCalc(){const v={age:num($('ga').value),h:num($('gh').value),w:num($('gw').value),sex:$('gs').value,act:+$('gc').value,goal:P().goal};
-    if(!v.age||!v.h||!v.w||v.h<120||v.h>230||v.w<30||v.w>300||v.age>100)return toast('Täytä ikä, pituus ja paino');
-    if(v.age<18){$('gn').textContent='Laskuri on tehty aikuisille. Kasvavan energiantarve on yksilöllinen, joten kysy sopiva määrä kouluterveydenhoitajalta tai ravitsemusterapeutilta.';return}
-    const g=calcGoal(v);for(const [i,k] of [['tk','k'],['tp','p'],['tc','c'],['tf','f']])$(i).value=g[k];
-    $('gn').textContent=`Arvioitu kulutuksesi on noin ${kc(g.use)} kcal päivässä (Mifflin–St Jeorin kaava). Se on lähtöarvo: jos paino ei muutu toivotusti parissa viikossa, säädä kaloreita 100–200 kerrallaan. Raskaana, imettäessä tai sairauden kanssa kysy tavoite ammattilaiselta.`},
-  gSave(){const k=num($('tk').value);if(!k||k<800||k>8000)return toast('Anna kalorit väliltä 800–8000');const n=i=>Math.max(0,Math.round(num($(i).value)||0));
-    const v={k:Math.round(k),p:n('tp'),c:n('tc'),f:n('tf'),age:num($('ga').value),h:num($('gh').value),w:num($('gw').value),sex:$('gs').value,act:+$('gc').value};setP(p=>{p.nut=v});close();toast('Tavoite tallennettu')},
+  fWk(x){wOff=Math.min(0,wOff+ +x);keepY()},
+  fGo(o){fOff=+o;render();scrollTo(0,0)},
+  fGoal(x){const g=P().nut||{},w=wNow(),tw=wGoal();ctx={own:!!g.k};
+    open('Omat tiedot ja tavoite',`<div class="g2"><label>Paino, kg<input id="gw" data-gc="1" inputmode="decimal" value="${w?f(w):''}"></label><label>Tavoitepaino, kg<input id="gt" data-gc="1" inputmode="decimal" placeholder="Vapaaehtoinen" value="${tw?f(tw):''}"></label><label>Pituus, cm<input id="gh" data-gc="1" inputmode="numeric" value="${g.h??''}"></label><label>Ikä<input id="ga" data-gc="1" inputmode="numeric" value="${g.age??''}"></label></div>
+    <label>Sukupuoli<select id="gs" data-gc="1">${[['x','En kerro'],['n','Nainen'],['m','Mies']].map(([k,n])=>`<option value="${k}" ${k===g.sex?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label>Arki ja liikunta yhteensä<select id="gc" data-gc="1">${[[1.4,'Istumista, vähän liikuntaa'],[1.6,'Istumista ja 2–4 treeniä viikossa'],[1.75,'Paljon liikkumista tai 5–6 treeniä'],[1.9,'Raskas työ ja treenit']].map(([k,n])=>`<option value="${k}" ${k===(g.act||1.6)?'selected':''}>${n}</option>`).join('')}</select></label>
+    <p class="tip" id="gn" role="status"></p>
+    <h3 style="margin:18px 0 8px">Päivätavoite</h3><div class="g2">${[['tk','Kalorit, kcal',g.k],['tp','Proteiini, g',g.p],['tc','Hiilihydraatit, g',g.c],['tf','Rasva, g',g.f]].map(([i,n,v])=>`<label>${n}<input id="${i}" data-gt="1" inputmode="numeric" value="${v??''}"></label>`).join('')}</div>
+    <button class="w" data-a="gCalc" style="margin-bottom:10px">Käytä ehdotusta</button><button class="p w" data-a="gSave">Tallenna</button>${g.k?'<button class="t dan w" data-a="gDel">Poista päivätavoite</button>':''}
+    <p class="m" style="margin-top:12px">Tarve lasketaan Mifflin–St Jeorin kaavalla ja on lähtöarvo. Jos paino ei muutu toivotusti parissa viikossa, säädä kaloreita 100–200 kerrallaan. Raskaana, imettäessä tai sairauden kanssa kysy tavoite ammattilaiselta.</p>`);goalCalc(x==='uusi')},
+  gCalc(){goalCalc(true);if(!ctx.calc)toast('Täytä ikä, pituus ja paino')},
+  gSave(){const k=num($('tk').value),w=num($('gw').value),tw=num($('gt').value),hh=num($('gh').value),age=num($('ga').value);
+    if(!k||k<800||k>8000)return toast('Anna päivän kalorit väliltä 800–8000');if(w!=null&&(w<20||w>400))return toast('Tarkista paino');if(tw!=null&&(tw<20||tw>400))return toast('Tarkista tavoitepaino');
+    if(tw&&w&&hh&&tw<w&&tw<minW(hh))return toast(`Tavoitepaino on liian matala. Pituudellesi alaraja on ${minW(hh)} kg.`);
+    const n=i=>Math.max(0,Math.round(num($(i).value)||0)),v={k:Math.round(k),p:n('tp'),c:n('tc'),f:n('tf'),age,h:hh,w,sex:$('gs').value,act:+$('gc').value},ow=wNow(),t0=S.docs[dKey(0)];
+    setP(p=>{const last=(p.bwlog||[]).slice(-1)[0]?.k;p.nut=v;if(w&&w!==last)logW(p,w);if(tw!==(wGoal()??null)){p.targets=(p.targets||[]).filter(t=>!t.bw);if(tw)p.targets.push({id:uid(),bw:true,to:tw,by:'',from:w??ow??null})}});
+    if(t0)put(dKey(0),{...t0,g:v.k});close();toast('Tiedot tallennettu')},
   gDel(){const b=clone(P());setP(p=>{delete p.nut});close();toast('Tavoite poistettu',()=>put('profile',b))},
   fEst(){shot=null;const t=new Date().getHours();ctx={fm:ctx.fm!=null&&$('sh').open?ctx.fm:t<10?0:t<15?1:t<20?2:3};estSheet()},
   async fRun(){const txt=$('ft').value.trim();if(!shot&&!txt)return toast(est.img?'Valitse kuva tai kirjoita, mitä söit':'Kirjoita, mitä söit');
@@ -760,6 +853,8 @@ document.addEventListener('click',ev=>{const d=$('sh');if(ev.target===d)return c
 document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
   if(t.id==='fq')return fillFood();
   if(t.id==='fg')return fPrev();
+  if(d.gc)return goalCalc();
+  if(d.gt){ctx.own=true;return}
   if(d.eg){const x=ctx.est.l[d.eg];x.g=Math.max(0,Math.min(5000,num(t.value)||0));$('ek'+d.eg).textContent=kc(totOf(x)[0])+' kcal';return estSum()}
   if(t.id==='aq'){altQ=t.value;return fillAlt()}
   if(t.id==='note')return act(a=>{a.note=t.value.slice(0,500)},false);
@@ -767,6 +862,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
   if(d.r){const [i,j]=d.r.split(':').map(Number),v=num(t.value);act(a=>{a.ex[i].sets[j].r=v==null?null:Math.max(0,Math.round(v))},false)}
 });
 document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
+  if(t.id==='bi'&&t.files[0])return bcScan(t.files[0]);
   if(t.id==='fi'&&t.files[0]){const me=ctx;ctx.ft=$('ft').value;shrink(t.files[0]).then(x=>{if(ctx===me){shot=x;estSheet()}}).catch(()=>toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.'))}
   if(t.id==='bf'&&t.files[0])t.files[0].text().then(x=>{$('bt').value=x;A.bkRead()});
   if(t.id==='chs'){chEx=t.value;keepY()}
