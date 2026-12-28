@@ -60,8 +60,6 @@ section{background:var(--card);border-radius:14px;padding:18px 14px 14px;margin-
 
 /* Valinnat */
 .scr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.scr button{flex:none}
-.days{padding:14px 12px 2px;margin-inline:-12px}
-.days button{min-width:54px;border-color:transparent;box-shadow:var(--sha)}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.seg button{flex:1 1 0;min-width:max-content;padding-inline:9px}
 .scr [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:22px}
@@ -174,3 +172,6 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;height:130px;margin-top
 .bcg{align-items:end}.bcg label small{display:block;color:var(--mut);font-weight:400}.lnk{color:var(--acct);font-weight:600}.row[aria-pressed=true] b{color:var(--acct)}
 .pickb{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--edge);border-radius:12px;font-weight:600;overflow:hidden;cursor:pointer}.pickb input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;margin:0}.pickb:focus-within{outline:3px solid var(--acct);outline-offset:2px}
 .wnav{align-items:center}.wkn b{position:relative;z-index:1;background:var(--card);width:fit-content;margin:0 auto;padding:0 2px}.row+.m{margin-top:12px}
+.trk .top{align-items:center;margin-bottom:12px}.trk h2{margin:0}.days{margin-top:10px}.days .row{min-height:58px;border-radius:0}.days .row:last-child{border-bottom:0}.days small{display:block;color:var(--mut);line-height:1.4}.days i{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--tile);font-style:normal;font-weight:600}.days i.d{background:var(--ok);color:#fff}.days i svg{width:22px}.days .row b{color:var(--ink)}.days [aria-pressed=true]{color:var(--ink);background:none}.days [aria-pressed=true] i:not(.d){background:var(--acc);color:#fff}.nx{font-size:14px;font-weight:600;color:var(--acct);background:var(--tint);border-radius:8px;padding:4px 10px}
+.two{margin-top:8px;flex-wrap:nowrap}.hero.day .two .alt{margin:0;flex:1;padding-inline:6px}.hero.day .dn{display:flex;align-items:center;gap:8px;color:#fff;background:#ffffff1f;border-radius:10px;padding:9px 12px;margin:12px 0 0}.dn svg{width:20px;flex:none}.eb{display:block;color:#cbd6f8;font-size:15px;margin-bottom:2px}
+.nx{margin-left:auto}

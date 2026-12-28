@@ -84,7 +84,7 @@ function readBackup(t){
   try{
     const b=JSON.parse(String(t).trim(),(k,v)=>typeof v==='string'?v.replace(/[<>"]/g,''):v),o={};
     if(b?.app!=='kuntosaliohjelma'||b.v!==1||!b.docs)return null;
-    const ses=w=>w&&isFinite(w.start)&&typeof w.dayName==='string'&&Array.isArray(w.ex)&&w.ex.every(x=>typeof x?.e==='string'&&Array.isArray(x.sets));
+    const ses=w=>w&&isFinite(w.start)&&typeof w.dayName==='string'&&Array.isArray(w.ex)&&w.ex.every(x=>typeof x?.e==='string'&&Array.isArray(x.sets))&&(w.q===undefined||Array.isArray(w.q)&&w.q.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1])));
     for(const [k,d] of Object.entries(b.docs)){if(/^w_\w+$/.test(k)?ses(d)&&isFinite(d.end):/^r_\d{8}$/.test(k)?Array.isArray(d?.l)&&d.l.every(x=>typeof x?.n==='string'&&Number.isFinite(x.g)&&MEALS[x.m]&&Array.isArray(x.b)&&x.b.length===4&&x.b.every(Number.isFinite)):k==='active'&&ses(d))o[k]=d}
     const p=b.docs.profile;if(!p||!GOALS[p.goal]||!Array.isArray(p.equip)||typeof p.prog!=='string'||!isFinite(p.days))return null;
     for(const k in o)if(k.startsWith('r_')&&!Number.isFinite(o[k].g))delete o[k].g;
@@ -274,6 +274,15 @@ function vStart(){
 /** Päivän tunnus: kirjain, jos treenillä on sellainen, muuten järjestysnumero. */
 const ltr=(n,i)=>{const t=n.replace(/^Treeni /,'');return h(t.length<3?t:i+1)};
 const wkStrip=(ws,mon)=>{const today=(new Date().getDay()+6)%7;return`<div class="wk">${['ma','ti','ke','to','pe','la','su'].map((d,i)=>{const dt=addD(mon,i),w=ws.find(w=>+day0(w.start)===+dt);return`<div class="${w?'d':''} ${i===today?'n':''}">${d}<i>${w?CK:dt.getDate()}</i></div>`}).join('')}</div>`};
+/** Lihasryhmien sarjat yhdestä treenistä. Tehdyksi merkityssä treenissä käytetään ohjelman sarjamääriä. */
+const wSets=w=>w.q||w.ex.map(x=>[x.e,x.sets.filter(s=>s.d).length]);
+const dayNm=n=>n.length<3?'Treeni '+n:n;
+/** Ohjelman treenit järjestyksessä: milloin kukin on viimeksi tehty ja mikä on seuraava. */
+function trackCard(ds,nx,wks,mon){
+  const p=P(),ws=works().filter(w=>w.prog===p.prog);
+  return`<section class="trk"><div class="top"><h2>Treeniseuranta</h2><span class="num">${wks.length}/${p.days} tällä viikolla</span></div>${wkStrip(wks,mon)}
+  <div class="days" role="group" aria-label="Ohjelman treenit">${ds.map((d,i)=>{const w=ws.find(w=>w.day===i),n=w?Math.round((day0(Date.now())-day0(w.start))/864e5):0;return`<button class="row" data-a="day" data-x="${i}" aria-pressed="${i===selDay}"><i class="${w&&n===0?'d':''}">${w&&n===0?CK:i+1}</i><span class="nm"><b>${h(dayNm(d.n))}</b><small>${w?'Tehty '+(n===0?'tänään':n===1?'eilen':dstr(w.start)):'Ei vielä tehty'}</small></span>${i===nx?'<span class="nx">Seuraava</span>':''}</button>`}).join('')}</div></section>`;
+}
 function vToday(){
   const p=P(),a=S.docs.active,pr=progOf(p.prog),ds=daysOf(p.prog),nx=nextDay();
   if(selDay==null||selDay>=ds.length)selDay=nx;
@@ -281,13 +290,14 @@ function vToday(){
   if(!D)return`<div class="in"><section><h2>Ohjelmassa ei ole treenejä</h2><button class="p" data-a="tab" data-x="ohjelma">Muokkaa ohjelmaa</button></section></div>`;
   const xs=resolve(D),sg=xs.map(suggest),f0=xs.findIndex(s=>!s.miss),e0=f0>=0?ex(xs[f0].e):null,k0=f0>=0?sg[f0].k:null;
   const mon=monday(Date.now()),wks=works().filter(w=>w.start>=+mon),big=k0&&e0.k!=='t'?f(k0):null;
+  const dn=works().find(w=>+day0(w.start)===+day0(Date.now()));
   return`<div class="hero day"><div class="in"><button class="pgb" data-a="progs">${h(pr.name)}<u>Vaihda ohjelma</u></button>
-  <div class="hd"><div><h1>${h(D.n.length<3?'Treeni '+D.n:D.n)}</h1><div class="stats"><div><b>${xs.length}</b><span>liikettä</span></div><div><b>${mins(xs)}</b><span>minuuttia</span></div></div></div>${figs(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}</div>
+  ${dn&&!a?`<p class="dn">${CK}<span>${h(dn.dayName)} tehty tänään</span></p>`:''}<div class="hd"><div>${selDay===nx&&!a?'<span class="eb">Seuraava treeni</span>':''}<h1>${h(dayNm(D.n))}</h1><div class="stats"><div><b>${xs.length}</b><span>liikettä</span></div><div><b>${mins(xs)}</b><span>minuuttia</span></div></div></div>${figs(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}</div>
   ${e0?`<div class="first"><div><span>Ensimmäinen liike</span><b>${h(e0.name)}</b>${big?`<span>${e0.k==='bb'?plTxt(k0):e0.k==='db'?'Kummassakin kädessä':e0.k==='bw'?'Lisäpainoa':''}</span>`:`<span>${k0===0?'Oma paino riittää':'Valitset painon treenissä'}</span>`}</div><strong>${big?big+' kg':tg2(xs[f0],sg[f0])}</strong></div>`:''}
-  <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<button class="alt" data-a="swapT">Vaihda treeni</button>'}</div></div>
-  <div class="in">${mealCard()}${ds.length>1?`<div class="scr days">${ds.map((d,i)=>`<button data-a="day" data-x="${i}" aria-pressed="${i===selDay}">${h(d.n)}</button>`).join('')}</div>`:''}
-  <section class="tight"><h2>Päivän liikkeet</h2>${xs.map((s,i)=>exRow(s,selDay,tg2(s,sg[i]),kgL(ex(s.e),sg[i].k))).join('')}${coreBtn()}</section>
-  <section><div class="top"><h2>Tämä viikko</h2><span class="num">${wks.length}/${p.days} treeniä</span></div>${wkStrip(wks,mon)}</section>${bkNote()}</div>`;
+  <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<div class="fx two"><button class="alt" data-a="doneT">Merkitse tehdyksi</button><button class="alt" data-a="swapT">Vaihda treeni</button></div>'}</div></div>
+  <div class="in">${mealCard()}${trackCard(ds,nx,wks,mon)}
+  <section class="tight"><h2>${h(dayNm(D.n))}, liikkeet</h2>${xs.map((s,i)=>exRow(s,selDay,tg2(s,sg[i]),kgL(ex(s.e),sg[i].k))).join('')}${coreBtn()}</section>
+  ${bkNote()}</div>`;
 }
 function exRow(s,di,t,sub,all){
   return`<button class="row ex-r" data-a="slot" data-x="${di}:${s.i}">${thumb(ex(s.e).p)}<span class="nm"><b>${h(ex(s.e).name)}</b>${s.miss?'<span class="sw">Ei sopivaa välinettä. Valitse liike itse.</span>':s.from?`<span class="sw">Vaihdettu, oli ${h(ex(s.from).name)}</span>`:`<small>${h(musOf(s.e))}</small>`}${s.nt&&(all||s.nt.startsWith('Super'))?`<small>${h(s.nt)}</small>`:''}</span><span class="num">${t}<small>${sub==='–'?'':sub}</small></span></button>`;
@@ -319,24 +329,26 @@ function vStats(){
   if(!ws.length)return`<div class="hero"><div class="in"><h1>Kehitys alkaa ensimmäisestä treenistä</h1><p>Kun kirjaat sarjat, tänne piirtyvät voimatasot, ennätykset ja viikkomäärät.</p></div></div><div class="in">${goal}${bw}</div>`;
   const cnt={};ws.forEach(w=>w.ex.forEach(x=>{if(x.sets.some(s=>s.d))cnt[x.e]=(cnt[x.e]||0)+1}));
   const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(!ids.includes(chEx))chEx=ids[0];
+  const hs=`<section><h2>Treenihistoria</h2>${ws.slice(0,histN).map(w=>`<button class="row ex-r" data-a="viewW" data-x="${w.id}"><i class="ltr">${ltr(w.dayName,w.day||0)}</i><span class="nm"><b>${h(w.dayName)}</b><small>${dstr(w.start)}${w.q?'':`, ${Math.max(1,Math.round((w.end-w.start)/60000))} min`}</small></span><span class="num">${w.q?'Tehty':w.ex.reduce((a,x)=>a+x.sets.filter(s=>s.d).length,0)+' sarjaa'}</span></button>`).join('')}${ws.length>histN?'<button class="t" data-a="moreH">Näytä lisää</button>':''}</section>`;
   const e=ex(chEx),H=hist(chEx),vol=w=>w.ex.reduce((a,x)=>{const q=ex(x.e);return byReps(q)?a:a+x.sets.reduce((b,s)=>b+(s.d?(s.k||0)*s.r*(q.k==='db'?2:1):0),0)},0);
   const m30=ws.filter(w=>w.start>Date.now()-30*864e5),w7=ws.filter(w=>w.start>Date.now()-7*864e5);
   const wkN=[...Array(8)].map((_,i)=>{const a=addD(mon,-7*(7-i)),b=addD(a,7);return[a,ws.filter(w=>w.start>=+a&&w.start<+b).length]});
-  const mk=!byReps(e)&&chMode==='k';
-  CHART.c1={pts:H.map(x=>[x.w.start,mk?topK(e,x.sets):met(e,x.sets)]).filter(x=>x[1]!=null).reverse(),u:unit(e),rd:'rd1',goal:mk?null:(p.targets||[]).find(t=>t.e===chEx)?.to};
+  const mk=ids.length&&!byReps(e)&&chMode==='k';
+  CHART.c1=!ids.length?null:{pts:H.map(x=>[x.w.start,mk?topK(e,x.sets):met(e,x.sets)]).filter(x=>x[1]!=null).reverse(),u:unit(e),rd:'rd1',goal:mk?null:(p.targets||[]).find(t=>t.e===chEx)?.to};
   const wl=ids.map(ex).filter(q=>step(q)).map(q=>{const l=hist(q.id).map(x=>topK(q,x.sets)).filter(k=>k!=null);return l.length&&(q.k!=='bw'||l.some(k=>k))?`<button class="row ex-r" data-a="pickEx" data-x="${h(q.id)}">${thumb(q.p)}<span class="nm"><b>${h(q.name)}</b><small>${l.length===1?'1 kerta':l.length+' kertaa, alussa '+kgL(q,l[l.length-1])}</small></span><span class="num">${kgL(q,l[0])}${chip(q,l[0]-l[l.length-1])}</span></button>`:''}).join('');
-  return`<div class="hero"><div class="in"><h1>Kehitys</h1><p>Viimeiset 30 päivää</p></div></div><div class="in"><div class="kpi" style="margin-top:14px"><div><b>${m30.length}</b>treeniä</div><div><b>${m30.reduce((n,w)=>n+w.ex.reduce((a,x)=>a+x.sets.filter(q=>q.d).length,0),0)}</b>sarjaa</div><div><b>${f(m30.reduce((a,w)=>a+vol(w),0)/1000,1)}</b>tonnia nostettu</div></div>
-  <section><h2>Liikkeen kehitys</h2><select id="chs" aria-label="Liike">${ids.map(i=>`<option value="${h(i)}" ${i===chEx?'selected':''}>${h(ex(i).name)}</option>`).join('')}</select>
+  const mv=!ids.length?'<section><h2>Liikkeen kehitys</h2><p>Käyrä tulee tähän, kun kirjaat sarjojen painot treenin aikana.</p></section>':`<section><h2>Liikkeen kehitys</h2><select id="chs" aria-label="Liike">${ids.map(i=>`<option value="${h(i)}" ${i===chEx?'selected':''}>${h(ex(i).name)}</option>`).join('')}</select>
   ${byReps(e)?'':`<div class="seg" style="margin-top:10px"><button data-a="chM" data-x="k" aria-pressed="${mk}">Käytetty paino</button><button data-a="chM" data-x="m" aria-pressed="${!mk}">Arvioitu maksimi</button></div>`}
   <div class="rd" id="rd1" style="margin-top:12px"></div><svg class="ch" id="c1" role="img" aria-label="Liikkeen kehitys"></svg>
   <p class="m">${byReps(e)?'Paras sarja kullakin kerralla.':mk?'Raskain sarja kullakin kerralla.':'Arvioitu ykkösmaksimi painosta ja toistoista (Epleyn kaava).'}</p>
-  <details><summary>Viimeiset kerrat</summary>${H.slice(0,10).map(x=>`<div class="row"><span>${dstr(x.w.start)}</span><span>${x.sets.filter(s=>s.d).map(s=>byReps(e)?s.r:f(s.k)+'×'+s.r).join(', ')}</span></div>`).join('')}</details></section>
+  <details><summary>Viimeiset kerrat</summary>${H.slice(0,10).map(x=>`<div class="row"><span>${dstr(x.w.start)}</span><span>${x.sets.filter(s=>s.d).map(s=>byReps(e)?s.r:f(s.k)+'×'+s.r).join(', ')}</span></div>`).join('')}</details></section>`;
+  return`<div class="hero"><div class="in"><h1>Kehitys</h1><p>Viimeiset 30 päivää</p></div></div><div class="in"><div class="kpi" style="margin-top:14px"><div><b>${m30.length}</b>treeniä</div><div><b>${m30.reduce((n,w)=>n+w.ex.reduce((a,x)=>a+x.sets.filter(q=>q.d).length,0),0)}</b>sarjaa</div><div><b>${f(m30.reduce((a,w)=>a+vol(w),0)/1000,1)}</b>tonnia nostettu</div></div>
+  ${mv}
   ${wl?`<section><h2>Painot liikkeittäin</h2><p>Viimeksi käytetty paino ja muutos ensimmäisestä kerrasta.</p>${wl}</section>`:''}
   ${goal}
   <section><h2>Treenit viikoittain</h2><div class="wkb">${wkN.map(([a,n],i)=>`<div class="${i===7?'now':''}"><b>${n||''}</b><div style="height:${n*20}px"></div><div class="m">${a.getDate()}.${a.getMonth()+1}.</div></div>`).join('')}</div></section>
-  <section><h2>Treenatut lihakset, 7 päivää</h2>${(m=>figs(m)+bars(m))(sets7(w7.flatMap(w=>w.ex.map(x=>[x.e,x.sets.filter(s=>s.d).length]))))}</section>
+  <section><h2>Treenatut lihakset, 7 päivää</h2>${(m=>figs(m)+bars(m))(sets7(w7.flatMap(wSets)))}</section>
   ${bw}
-  <section><h2>Treenihistoria</h2>${ws.slice(0,histN).map(w=>`<button class="row ex-r" data-a="viewW" data-x="${w.id}"><i class="ltr">${ltr(w.dayName,w.day||0)}</i><span class="nm"><b>${h(w.dayName)}</b><small>${dstr(w.start)}, ${Math.max(1,Math.round((w.end-w.start)/60000))} min</small></span><span class="num">${w.ex.reduce((a,x)=>a+x.sets.filter(s=>s.d).length,0)} sarjaa</span></button>`).join('')}${ws.length>histN?'<button class="t" data-a="moreH">Näytä lisää</button>':''}</section></div>`;
+  ${hs}</div>`;
 }
 let histN=10;
 function drawCharts(){
@@ -652,7 +664,7 @@ function swapSheet(){
 function startDay(id,i){const d=daysOf(id)[i];rest=null;saveR();close();lastV='';begin(d.n.length<3?'Treeni '+d.n:d.n,i,resolve(d).filter(s=>!s.miss).map(mkEx),id)}
 const editDays=fn=>{let r;setP(p=>{p.edits=p.edits||{};const d=p.edits[p.prog]||clone([...PROGS,...(p.own||[])].find(x=>x.id===p.prog).d);r=fn(d);p.edits[p.prog]=d});return r};
 function wSheet(id){const w=works().find(x=>x.id===id);if(!w)return;ctx={id};
-  open(w.dayName,`<p>${dstr(w.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${w.note?'<br>'+h(w.note):''}</p>${w.ex.map(x=>`<div class="row"><span><b>${h(ex(x.e).name)}</b>${x.sets.filter(s=>s.d).map(s=>ex(x.e).k==='t'?s.r+' s':(byReps(ex(x.e))&&!s.k?s.r:f(s.k)+'×'+s.r)).join(', ')}</span></div>`).join('')}<div class="fx" style="margin-top:14px"><button data-a="editW">Muokkaa</button><button class="dan" data-a="delW">Poista</button></div>`)}
+  open(w.dayName,`<p>${dstr(w.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${w.note?'<br>'+h(w.note):''}</p>${w.q?`<p>Merkitty tehdyksi ilman painoja. Kun kirjaat painot, sovellus osaa ehdottaa niitä ensi kerralla.</p>${w.q.map(([e,n])=>`<div class="row"><span><b>${h(ex(e)?.name||'Poistettu liike')}</b></span><span>${n} sarjaa</span></div>`).join('')}`:''}${w.ex.map(x=>`<div class="row"><span><b>${h(ex(x.e).name)}</b>${x.sets.filter(s=>s.d).map(s=>ex(x.e).k==='t'?s.r+' s':(byReps(ex(x.e))&&!s.k?s.r:f(s.k)+'×'+s.r)).join(', ')}</span></div>`).join('')}<div class="fx" style="margin-top:14px">${w.q?'<button data-a="fillW">Kirjaa painot</button>':'<button data-a="editW">Muokkaa</button>'}<button class="dan" data-a="delW">Poista</button></div>`)}
 function begin(name,day,xs,prog){openI=null;inS=true;put('active',{start:Date.now(),prog:prog||P().prog,day,dayName:name,ex:xs,note:'',at:Date.now()});render()}
 function csv(){const q=s=>'"'+String(s??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';return'\ufeffPäivä;Treeni;Liike;Sarja;Paino kg;Toistot tai sekunnit\n'+works().slice().reverse().flatMap(w=>w.ex.flatMap(x=>x.sets.map((s,j)=>[dstr(w.start,{day:'numeric',month:'numeric',year:'numeric'}),q(w.dayName),q(ex(x.e).name),j+1,String(s.k??'').replace('.',','),s.r].join(';')))).join('\n')}
 
@@ -759,6 +771,12 @@ const A={
   sDel(){const b=clone(S.docs.active);openI=null;act(a=>a.ex.splice(ctx.i,1));close();toast('Liike poistettu',()=>put('active',b))},
   rAdd(x){rest.end+=x*1000;if(rest.end>Date.now())rest.rang=false;saveR();paintRest()},rEnd(){rest=null;saveR();paintRest()},
   discard(){const b=S.docs.active;put('active',null);inS=false;rest=null;saveR();render();toast('Treeni hylätty',()=>{put('active',b);inS=true})},
+  doneT(){const d=daysOf(P().prog)[selDay],q=resolve(d).filter(s=>!s.miss).map(s=>[s.e,s.s]);if(!q.length)return toast('Lisää päivään ensin liikkeitä');
+    const now=Date.now(),id='w_'+now.toString(36)+uid().slice(-4),n=dayNm(d.n);put(id,{start:now,end:now,prog:P().prog,day:selDay,dayName:n,note:'',ex:[],q,at:now});selDay=null;lastV='';render();
+    toast(`${n} tehty. Seuraavaksi: ${dayNm(daysOf(P().prog)[nextDay()].n)}.`,()=>{put(id,null);selDay=null})},
+  /** Avaa tehdyksi merkityn treenin, jotta siihen voi kirjata painot jälkikäteen. */
+  fillW(){if(S.docs.active)return toast('Lopeta ensin kesken oleva treeni');const w=works().find(x=>x.id===ctx.id),d=daysOf(w.prog)[w.day],xs=d&&resolve(d).filter(s=>!s.miss);if(!xs?.length)return toast('Treeniä ei ole enää ohjelmassa');
+    put('active',{start:w.start,end:w.end,prog:w.prog,day:w.day,dayName:w.dayName,note:w.note||'',ex:xs.map(mkEx),editId:w.id});close();inS=true;openI=0;render()},
   finish(){
     const a=S.docs.active,xs=a.ex.map(x=>({e:x.e,key:x.key,stage:x.stage||0,sch:x.sch,s:x.s,lo:x.lo,hi:x.hi,r:x.r,slot:x.slot,why:'',nt:'',sets:x.sets.filter(s=>s.d&&s.r>0)})).filter(x=>x.sets.length);
     if(!xs.length)return toast('Merkitse vähintään yksi sarja tehdyksi');
