@@ -86,6 +86,7 @@ function readBackup(t){
     if(b?.app!=='kuntosaliohjelma'||b.v!==1||!b.docs)return null;
     const ses=w=>w&&isFinite(w.start)&&typeof w.dayName==='string'&&Array.isArray(w.ex)&&w.ex.every(x=>typeof x?.e==='string'&&Array.isArray(x.sets))&&(w.q===undefined||Array.isArray(w.q)&&w.q.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1])));
     for(const [k,d] of Object.entries(b.docs)){if(/^w_\w+$/.test(k)?ses(d)&&isFinite(d.end):/^r_\d{8}$/.test(k)?Array.isArray(d?.l)&&d.l.every(x=>typeof x?.n==='string'&&Number.isFinite(x.g)&&MEALS[x.m]&&Array.isArray(x.b)&&x.b.length===4&&x.b.every(Number.isFinite)):k==='active'&&ses(d))o[k]=d}
+    for(const k in o)if(o[k].hw!==undefined){const w=cleanHw(o[k].hw);if(w)o[k].hw=w;else delete o[k].hw}
     const p=b.docs.profile;if(!p||!GOALS[p.goal]||!Array.isArray(p.equip)||typeof p.prog!=='string'||!isFinite(p.days))return null;
     for(const k in o)if(k.startsWith('r_')&&!Number.isFinite(o[k].g))delete o[k].g;
     p.bwlog=(Array.isArray(p.bwlog)?p.bwlog:[]).map(cleanBody).filter(Boolean);
@@ -234,13 +235,17 @@ const ico=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const CK=ico('M5 12.500l4.500 4.500L19 7.500');
 
 /* ---------- Näkymät ---------- */
+function setFace(u){
+  if(u===FACE)return;FACE=u;FCH=FCA='';if(!u)return;
+  const i=new Image();i.onload=()=>{if(FACE!==u)return;try{blendFace(i)}catch(e){return}if(!$('sh').open&&document.activeElement?.tagName!=='INPUT')keepY()};i.src=u;
+}
 const TABS=[['tanaan','Treeni'],['ohjelma','Ohjelma'],['ravinto','Ravinto'],['kehitys','Kehitys'],['asetukset','Asetukset']];
 const tabNow=()=>{const t=location.hash.slice(1);return TABS.some(x=>x[0]===t)?t:'tanaan'};
 let selDay=null,pDay=0,chEx=null,O=null,inS=false,lastV='';
 function render(){
   if(!loaded)return;
   const p=P(),a=S.docs.active,t=tabNow(),fd=S.docs.face?.d;let v;
-  FACE=typeof fd==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(fd)?fd:'';
+setFace(typeof fd==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(fd)?fd:'');
   if(!p){v='alku';$('nav').hidden=true;$('v').innerHTML=vStart()}
   else if(a&&inS){v='s';$('nav').hidden=true;$('v').innerHTML=vSession(a)}
   else{v=t;$('nav').hidden=false;
@@ -294,7 +299,7 @@ function vToday(){
   const dn=works().find(w=>+day0(w.start)===+day0(Date.now()));
   return`<div class="hero day">${hot(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}<div class="in tpills"><button class="pgb" data-a="progs" aria-label="Vaihda ohjelma, nyt ${h(pr.name)}">${h(pr.name)}</button><span class="pill">${wks.length} / ${p.days} viikolla</span></div></div>
   <div class="sheet"><div class="in">
-  ${dn&&!a?`<p class="dn">${CK}<span>${h(dn.dayName)} tehty tänään</span></p>`:selDay===nx&&!a?'<span class="eb">Seuraava treeni</span>':''}<h1>${h(dayNm(D.n))}</h1><p class="sub">${xs.length} liikettä, ${mins(xs)} minuuttia</p>
+  ${dn&&!a?`<p class="dn">${CK}<span>${h(dn.dayName)} tehty tänään</span></p>${dn.hw?'':`<button class="t hwb" data-a="hwOpen" data-x="${dn.id}">Lisää kellon tiedot</button>`}`:selDay===nx&&!a?'<span class="eb">Seuraava treeni</span>':''}<h1>${h(dayNm(D.n))}</h1><p class="sub">${xs.length} liikettä, ${mins(xs)} minuuttia</p>
   <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<div class="fx two"><button class="alt" data-a="doneT">Merkitse tehdyksi</button><button class="alt" data-a="swapT">Vaihda treeni</button></div>'}
   ${e0?`<div class="first"><div><span>Ensimmäinen liike</span><b>${h(e0.name)}</b>${big?`<span>${e0.k==='bb'?plTxt(k0):e0.k==='db'?'Kummassakin kädessä':e0.k==='bw'?'Lisäpainoa':''}</span>`:`<span>${k0===0?'Oma paino riittää':'Valitset painon treenissä'}</span>`}</div><strong>${big?big+' kg':tg2(xs[f0],sg[f0])}</strong></div>`:''}
   ${mealCard()}${trackCard(ds,nx,wks,mon)}
@@ -349,6 +354,7 @@ function vStats(){
   ${goal}
   <section><h2>Treenit viikoittain</h2><div class="wkb">${wkN.map(([a,n],i)=>`<div class="${i===7?'now':''}"><b>${n||''}</b><div style="height:${n*20}px"></div><div class="m">${a.getDate()}.${a.getMonth()+1}.</div></div>`).join('')}</div></section>
   <section><h2>Treenatut lihakset, 7 päivää</h2>${(m=>figs(m)+bars(m))(sets7(w7.flatMap(wSets)))}</section>
+  ${hwCard(ws)}
   ${bw}
   ${hs}</div>`;
 }
@@ -356,7 +362,8 @@ let histN=10;
 function drawCharts(){
   const p=P(),b=p.bwlog||[];CHART.c2={pts:b.map(x=>[+new Date(x.d+'T12:00'),x.k]),u:'kg',rd:'rd2',goal:(p.targets||[]).find(t=>t.bw)?.to};
   const M=BM[bcSel];CHART.c3={pts:b.filter(x=>bodyVal(x,bcSel)!=null).map(x=>[+new Date(x.d+'T12:00'),bodyVal(x,bcSel)]),u:M.u,rd:'rd3',d:M.d};
-  ['c1','c2','c3'].forEach(id=>{const s=$(id);if(s)drawLine(s,CHART[id])});
+  const hm=HW.find(m=>m[0]===hwSel);CHART.c4={pts:works().filter(w=>w.hw?.[hwSel]!=null).map(w=>[w.start,w.hw[hwSel]]).reverse(),u:hm[5],rd:'rd4'};
+  ['c1','c2','c3','c4'].forEach(id=>{const s=$(id);if(s)drawLine(s,CHART[id])});
 }
 function drawLine(svg,c){
   const W=svg.clientWidth||340,H=210,L=44,R=14,T=14,B=26,P0=c.pts,rd=$(c.rd);if(!P0.length){svg.style.display='none';return}
@@ -533,9 +540,9 @@ async function shrink(file,max=1280){
 /* Omat kasvot: kuva rajataan soikioon siirtämällä ja suurentamalla. Talteen jää vain pieni rajattu kuva. */
 const FW=240,FH=310;let fcs=null;
 function faceSheet(){
-  open('Omat kasvot nukelle',`${fcs?`<p>Siirrä kuvaa sormella, kunnes kasvot täyttävät soikion.</p><canvas id="fcv" width="${FW}" height="${FH}" role="img" aria-label="Rajattu kasvokuva"></canvas><label>Koko<input type="range" id="fz" min="1" max="6" step="0.01" value="${fcs.z}"></label>`:''}
+  open('Omat kasvot nukelle',`${fcs?`<p>Siirrä ja suurenna kuvaa, kunnes kasvot täyttävät soikion. Reunat ja sävyt sulautetaan nuken päähän.</p><canvas id="fcv" width="${FW}" height="${FH}" role="img" aria-label="Rajattu kasvokuva"></canvas><label>Koko<input type="range" id="fz" min="1" max="6" step="0.01" value="${fcs.z}"></label>`:''}
   <label class="${fcs?'pickb':'pick'}">${fcs?'Valitse toinen kuva':'<b>Ota tai valitse kuva</b><span>Suoraan edestä otettu kuva sopii parhaiten</span>'}<input type="file" id="fcf" accept="image/*"></label>
-  ${fcs?'<button class="p w go" style="margin-top:12px" data-a="faceOk">Käytä näitä kasvoja</button>':''}<p class="m" style="margin-top:12px">${OWN?'Kuva jää vain tähän laitteeseen.':'Kuva tallentuu omiin tietoihisi. Muut eivät näe sitä.'} Se ei ole mukana varmuuskopiossa.</p>`);
+  ${fcs?'<button class="p w go" style="margin-top:12px" data-a="faceOk">Käytä näitä kasvoja</button>':FACE?'<button class="t dan w" data-a="faceDel">Poista nykyiset kasvot</button>':''}<p class="m" style="margin-top:12px">${OWN?'Kuva jää vain tähän laitteeseen.':'Kuva tallentuu omiin tietoihisi. Muut eivät näe sitä.'} Se ei ole mukana varmuuskopiossa.</p>`);
   drawFace();
 }
 function drawFace(){
@@ -553,7 +560,6 @@ let fdr=null;
 document.addEventListener('pointerdown',ev=>{if(ev.target.id!=='fcv'||!ev.isPrimary)return;const s=FW/ev.target.clientWidth;fdr={id:ev.pointerId,s,x:ev.clientX*s-fcs.x,y:ev.clientY*s-fcs.y};try{ev.target.setPointerCapture(ev.pointerId)}catch(_){}});
 document.addEventListener('pointermove',ev=>{if(!fdr||ev.pointerId!==fdr.id||!fcs)return;fcs.x=ev.clientX*fdr.s-fdr.x;fcs.y=ev.clientY*fdr.s-fdr.y;drawFace()});
 for(const t of ['pointerup','pointercancel'])document.addEventListener(t,ev=>{if(fdr&&ev.pointerId===fdr.id)fdr=null});
-document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="fcClip" clipPathUnits="objectBoundingBox"><ellipse cx=".5" cy=".5" rx=".5" ry=".5"/></clipPath></svg>');
 function estSheet(){
   open('Arvioi ateria',`${est.img?`<label class="pick" id="pk">${shot?`<img src="${shot.url}" alt="Valittu kuva ateriasta">`:'<b>Ota tai valitse kuva</b><span>Koko lautanen näkyviin, mieluiten vinosti ylhäältä</span>'}<input type="file" id="fi" accept="image/*"></label>`:''}
   <label>${est.img?'Lisätiedot, jos haluat':'Mitä söit?'}<input id="ft" maxlength="300" placeholder="${est.img?'Esim. paistettu voissa, kastikkeena kermaa':'Esim. 2 ruisleipää juustolla ja lasi maitoa'}" value="${h(ctx.ft||'')}"></label>
@@ -711,8 +717,36 @@ function swapSheet(){
 }
 function startDay(id,i){const d=daysOf(id)[i];rest=null;saveR();close();lastV='';begin(d.n.length<3?'Treeni '+d.n:d.n,i,resolve(d).filter(s=>!s.miss).map(mkEx),id)}
 const editDays=fn=>{let r;setP(p=>{p.edits=p.edits||{};const d=p.edits[p.prog]||clone([...PROGS,...(p.own||[])].find(x=>x.id===p.prog).d);r=fn(d);p.edits[p.prog]=d});return r};
+/* Kellon tiedot (esim. Huawei Health) treenille: hw {c: kcal, a: keskisyke, t: minuutit} */
+let hwSel='c';
+function hwSheet(id,x,note){
+  const w=works().find(y=>y.id===id);if(!w)return;ctx={hw:id};x=x||w.hw||{};
+  open('Kellon tiedot',`<p>${h(w.dayName)}, ${dstr(w.start)} Katso luvut kellosta tai esimerkiksi Huawei Healthista. Täytä ne, jotka tiedät.</p>${note?`<p class="tip"><span>${h(note)}</span></p>`:''}
+  ${est?.img?'<label class="pickb" style="margin-bottom:10px">Lue luvut kuvakaappauksesta<input type="file" id="hwf" accept="image/*"></label><p class="m">Kuva lähetetään Claudelle lukemista varten. Sitä ei tallenneta sovellukseen.</p>':''}
+  ${HW.map(m=>`<label>${m[1]}, ${m[5]}<input id="hw-${m[0]}" inputmode="numeric" autocomplete="off" value="${x[m[0]]??''}"></label>`).join('')}
+  <button class="p w" data-a="hwSave">Tallenna</button>${w.hw?'<button class="t dan w" data-a="hwDel">Poista kellon tiedot</button>':''}<p class="m" style="margin-top:12px">Kaloreita ei lisätä päivän ruokatavoitteeseen, sillä treenit ovat mukana jo kaloritarpeen arviossa.</p>`);
+}
+const hwRead=()=>Object.fromEntries(HW.map(m=>[m[0],num($('hw-'+m[0]).value)]).filter(x=>x[1]!=null));
+async function hwScan(file){
+  const id=ctx.hw,keepV=hwRead(),me=ctx;let g;
+  try{g=await shrink(file,2000)}catch(e){return toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.')}
+  if(ctx!==me)return;const C=estC=new AbortController(),cx=ctx={hwid:id,keepV};
+  open('Luetaan kuvaa',`<div class="pick"><img src="${g.url}" alt="Valittu kuvakaappaus"></div><p role="status">Claude lukee luvut kuvasta. Tässä voi mennä minuutti.</p><button class="w" data-a="hwStop">Keskeytä</button>`);
+  let r;try{r=await est.run(HWREAD,{images:g.blob,signal:C.signal})}catch(e){if(C.signal.aborted||ctx!==cx)return;hwSheet(id,keepV);return toast(ERR[e?.code]||'Lukeminen ei onnistunut. Yritä uudelleen.')}
+  if(C.signal.aborted||ctx!==cx||!$('sh').open)return;
+  const v=cleanHw({c:r?.kalorit,a:r?.keskisyke,t:typeof r?.minuutit==='number'?Math.round(r.minuutit):null}),w=works().find(y=>y.id===id),wd=w&&new Date(w.start),day=wd&&`${wd.getFullYear()}-${String(wd.getMonth()+1).padStart(2,'0')}-${String(wd.getDate()).padStart(2,'0')}`;
+  const other=/^\d{4}-\d\d-\d\d$/.test(r?.pvm)&&day&&r.pvm!==day&&!isNaN(new Date(r.pvm+'T12:00'));
+  hwSheet(id,{...keepV,...v},v?`Vertaa lukuja kuvaan ennen tallennusta.${other?` Huomaa, että kuvan päivä on ${dstr(r.pvm+'T12:00')}, mutta treeni on eri päivältä.`:''}`:'Kuvasta ei löytynyt treenin lukuja. Kokeile toista kuvaa tai täytä luvut itse.');
+}
+/** Kellon tietojen kehitys Kehitys-välilehdellä. */
+function hwCard(ws){
+  const l=ws.filter(w=>w.hw),last=ws[0];
+  if(!l.length)return`<section><h2>Kellon tiedot</h2><p>Lisää treeniin kellon mittaamat kalorit, keskisyke ja kesto, niin näet niiden kehityksen tässä.</p><button class="w" data-a="hwOpen" data-x="${last.id}">Lisää viimeisimpään treeniin</button></section>`;
+  const ms=HW.filter(m=>l.some(w=>w.hw[m[0]]!=null));if(!ms.some(m=>m[0]===hwSel))hwSel=ms[0][0];const M=HW.find(m=>m[0]===hwSel),v=l.filter(w=>w.hw[hwSel]!=null&&w.start>Date.now()-30*864e5).map(w=>w.hw[hwSel]);
+  return`<section><h2>Kellon tiedot</h2><div class="seg">${ms.map(m=>`<button data-a="hwM" data-x="${m[0]}" aria-pressed="${m[0]===hwSel}">${m[1]}</button>`).join('')}</div><div class="rd" id="rd4"></div><svg class="ch" id="c4" role="img" aria-label="${M[1]} treeneittäin"></svg>${v.length?`<p class="m">Keskimäärin ${f(v.reduce((a,b)=>a+b,0)/v.length,0)} ${M[5]} treenissä, viimeiset 30 päivää.</p>`:''}${last.hw?'':`<button class="w" data-a="hwOpen" data-x="${last.id}">Lisää viimeisimpään treeniin</button>`}</section>`;
+}
 function wSheet(id){const w=works().find(x=>x.id===id);if(!w)return;ctx={id};
-  open(w.dayName,`<p>${dstr(w.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${w.note?'<br>'+h(w.note):''}</p>${w.q?`<p>Merkitty tehdyksi ilman painoja. Kun kirjaat painot, sovellus osaa ehdottaa niitä ensi kerralla.</p>${w.q.map(([e,n])=>`<div class="row"><span><b>${h(ex(e)?.name||'Poistettu liike')}</b></span><span>${n} sarjaa</span></div>`).join('')}`:''}${w.ex.map(x=>`<div class="row"><span><b>${h(ex(x.e).name)}</b>${x.sets.filter(s=>s.d).map(s=>ex(x.e).k==='t'?s.r+' s':(byReps(ex(x.e))&&!s.k?s.r:f(s.k)+'×'+s.r)).join(', ')}</span></div>`).join('')}<div class="fx" style="margin-top:14px">${w.q?'<button data-a="fillW">Kirjaa painot</button>':'<button data-a="editW">Muokkaa</button>'}<button class="dan" data-a="delW">Poista</button></div>`)}
+  open(w.dayName,`<p>${dstr(w.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${w.note?'<br>'+h(w.note):''}</p>${w.q?`<p>Merkitty tehdyksi ilman painoja. Kun kirjaat painot, sovellus osaa ehdottaa niitä ensi kerralla.</p>${w.q.map(([e,n])=>`<div class="row"><span><b>${h(ex(e)?.name||'Poistettu liike')}</b></span><span>${n} sarjaa</span></div>`).join('')}`:''}${w.ex.map(x=>`<div class="row"><span><b>${h(ex(x.e).name)}</b>${x.sets.filter(s=>s.d).map(s=>ex(x.e).k==='t'?s.r+' s':(byReps(ex(x.e))&&!s.k?s.r:f(s.k)+'×'+s.r)).join(', ')}</span></div>`).join('')}${w.hw?`<div class="kpi" style="margin-top:14px">${HW.filter(m=>w.hw[m[0]]!=null).map(m=>`<div><b>${f(w.hw[m[0]])}</b>${m[4]}</div>`).join('')}</div>`:''}<button class="w" style="margin-top:14px" data-a="hwOpen" data-x="${h(id)}">${w.hw?'Muokkaa kellon tietoja':'Lisää kellon tiedot'}</button><div class="fx" style="margin-top:14px">${w.q?'<button data-a="fillW">Kirjaa painot</button>':'<button data-a="editW">Muokkaa</button>'}<button class="dan" data-a="delW">Poista</button></div>`)}
 function begin(name,day,xs,prog){openI=null;inS=true;put('active',{start:Date.now(),prog:prog||P().prog,day,dayName:name,ex:xs,note:'',at:Date.now()});render()}
 function csv(){const q=s=>'"'+String(s??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';return'\ufeffPäivä;Treeni;Liike;Sarja;Paino kg;Toistot tai sekunnit\n'+works().slice().reverse().flatMap(w=>w.ex.flatMap(x=>x.sets.map((s,j)=>[dstr(w.start,{day:'numeric',month:'numeric',year:'numeric'}),q(w.dayName),q(ex(x.e).name),j+1,String(s.k??'').replace('.',','),s.r].join(';')))).join('\n')}
 
@@ -831,10 +865,10 @@ const A={
     const now=Date.now(),id=a.editId||'w_'+a.start.toString(36)+uid().slice(-4);
     const pr=a.editId?[]:xs.map(x=>{const e=ex(x.e),o=best(x.e),n=met(e,x.sets);return o!=null&&n>o+.01?`${e.name}: ${f(n,1)} ${unit(e)}${byReps(e)?'':' (arvioitu maksimi)'}, ennen ${f(o,1)}`:null}).filter(Boolean);
     const end=a.editId?a.end:(a.last&&now-a.last>18e5?a.last:now);
-    put(id,{start:a.start,end,prog:a.prog,day:a.day,dayName:a.dayName,note:a.note||'',ex:xs,at:now});put('active',null);inS=false;rest=null;saveR();selDay=null;lastV='';render();
+    put(id,{start:a.start,end,prog:a.prog,day:a.day,dayName:a.dayName,note:a.note||'',...(a.editId&&S.docs[id]?.hw?{hw:S.docs[id].hw}:{}),ex:xs,at:now});put('active',null);inS=false;rest=null;saveR();selDay=null;lastV='';render();
     if(a.editId)return toast('Muutokset tallennettu');
     const n=xs.reduce((t,x)=>t+x.sets.length,0),wn=works().filter(w=>w.start>=+monday(now)).length;
-    open('Treeni tallennettu',`<div class="fin">${figs(sets7(xs.map(x=>[x.e,x.sets.length*2])))}</div><div class="kpi"><div><b>${n}</b>sarjaa</div><div><b>${Math.max(1,Math.round((end-a.start)/60000))}</b>minuuttia</div><div><b>${wn}/${P().days}</b>viikon treeni</div></div>${pr.length?'<h3 style="margin-bottom:8px">Uudet ennätykset</h3>'+pr.map(x=>`<div class="pr">${h(x)}</div>`).join(''):''}<h3 style="margin:16px 0 4px">Ensi kerralla</h3>${xs.map(x=>{const o=resolve(daysOf(a.prog)[a.day]||{x:[]}).find(s=>s.i===x.slot&&s.e===x.e&&key(s)===x.key)||x,e=ex(x.e),t=suggest(o);return`<div class="row ex-r">${thumb(e.p)}<span class="nm"><b>${h(e.name)}</b><small>${h(t.why)}</small></span><span class="num">${e.k==='t'?'':kgL(e,t.k)}${chip(e,jump(o,t))}</span></div>`}).join('')}<button class="p w" data-a="seeStats">Katso kehitys</button>`)},
+    ctx={id};open('Treeni tallennettu',`<div class="fin">${figs(sets7(xs.map(x=>[x.e,x.sets.length*2])))}</div><div class="kpi"><div><b>${n}</b>sarjaa</div><div><b>${Math.max(1,Math.round((end-a.start)/60000))}</b>minuuttia</div><div><b>${wn}/${P().days}</b>viikon treeni</div></div>${pr.length?'<h3 style="margin-bottom:8px">Uudet ennätykset</h3>'+pr.map(x=>`<div class="pr">${h(x)}</div>`).join(''):''}<h3 style="margin:16px 0 4px">Ensi kerralla</h3>${xs.map(x=>{const o=resolve(daysOf(a.prog)[a.day]||{x:[]}).find(s=>s.i===x.slot&&s.e===x.e&&key(s)===x.key)||x,e=ex(x.e),t=suggest(o);return`<div class="row ex-r">${thumb(e.p)}<span class="nm"><b>${h(e.name)}</b><small>${h(t.why)}</small></span><span class="num">${e.k==='t'?'':kgL(e,t.k)}${chip(e,jump(o,t))}</span></div>`}).join('')}<button class="w" style="margin:16px 0 8px" data-a="hwOpen" data-x="${id}">Lisää kellon tiedot</button><button class="p w" data-a="seeStats">Katso kehitys</button>`)},
   seeStats(){close();A.tab('kehitys')},
   moreH(){histN+=20;const y=scrollY;render();scrollTo(0,y)},viewW:wSheet,
   editW(){if(S.docs.active)return toast('Lopeta ensin kesken oleva treeni');const w=works().find(x=>x.id===ctx.id);put('active',{...clone(S.docs[ctx.id]),editId:w.id});close();inS=true;openI=0;render()},
@@ -901,9 +935,14 @@ const A={
   eDel(i){ctx.est.l.splice(i,1);if(!ctx.est.l.length)return close();estList()},
   eSave(){const l=ctx.est.l.filter(x=>x.g>0),m=+$('fm').value,k=dKey(fOff),b=S.docs[k];if(!l.length)return toast('Anna grammat');setDay(d=>d.push(...l.map(x=>({m,n:x.n,g:x.g,b:x.b,e:1}))));shot=null;close();toast('Ateria lisätty',()=>put(k,b||null))},
   async inst(){const e=inst;inst=null;if(e){e.prompt();await e.userChoice.catch(()=>{});keepY()}},
+  hwOpen(id){hwSheet(id)},hwM(m){hwSel=m;keepY()},hwStop(){estC?.abort();hwSheet(ctx.hwid,ctx.keepV)},
+  hwSave(){const x=hwRead(),id=ctx.hw,bad=HW.find(m=>$('hw-'+m[0]).value.trim()&&!(x[m[0]]>=m[2]&&x[m[0]]<=m[3])||/:/.test($('hw-'+m[0]).value));
+    if(bad){$('hw-'+bad[0]).focus();return toast(`Tarkista ${bad[1].toLowerCase()}. Anna luku väliltä ${bad[2]}–${bad[3]}.`)}
+    const v=cleanHw(x),b=S.docs[id];if(!v)return toast('Anna vähintään yksi luku');put(id,{...clone(b),hw:v,at:Date.now()});close();toast('Kellon tiedot tallennettu',()=>put(id,{...b,at:Date.now()}))},
+  hwDel(){const id=ctx.hw,b=S.docs[id],d=clone(b);delete d.hw;d.at=Date.now();put(id,d);close();toast('Kellon tiedot poistettu',()=>put(id,{...b,at:Date.now()}))},
   faceS(){fcs=null;faceSheet()},
   faceOk(){const u=$('fcv').toDataURL('image/jpeg',.85);fcs=null;put('face',{d:u,at:Date.now()});close();keepY();toast('Nukke sai kasvosi')},
-  faceDel(){const o=S.docs.face;put('face',null);keepY();toast('Kasvot poistettu',()=>{put('face',o);keepY()})},
+  faceDel(){const o=S.docs.face;put('face',null);close();keepY();toast('Kasvot poistettu',()=>{put('face',o);keepY()})},
   async bkFile(){const d=new Date(),n=`kuntosali-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
     try{await dl.save({filename:n,data:backup()});saved();keepY();toast('Varmuuskopio ladattu')}catch(e){if(e.code!=='declined')toast('Lataus ei onnistunut. Käytä kopiointia.')}},
   async bkCopy(){try{await navigator.clipboard.writeText(backup());saved();keepY();toast('Varmuuskopio kopioitu. Liitä se toiseen sovellukseen.')}catch(e){open('Kopioi varmuuskopio',`<p>Valitse koko teksti ja kopioi se.</p><textarea id="bt" readonly>${h(backup())}</textarea>`);$('bt').select()}},
@@ -931,6 +970,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;if(t.id==='
   if(d.r){const [i,j]=d.r.split(':').map(Number),v=num(t.value);act(a=>{a.ex[i].sets[j].r=v==null?null:Math.max(0,Math.round(v))},false)}
 });
 document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.id==='fz')return;if(t.id==='fcf'){if(t.files[0])pickFace(t.files[0]);return}
+  if(t.id==='hwf'&&t.files[0])return hwScan(t.files[0]);
   if(t.id==='bi'&&t.files[0])return bcScan(t.files[0]);
   if(t.id==='fi'&&t.files[0]){const me=ctx;ctx.ft=$('ft').value;shrink(t.files[0]).then(x=>{if(ctx===me){shot=x;estSheet()}}).catch(()=>toast('Kuvaa ei voitu avata. Kokeile toista kuvaa.'))}
   if(t.id==='bf'&&t.files[0])t.files[0].text().then(x=>{$('bt').value=x;A.bkRead()});

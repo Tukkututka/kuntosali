@@ -10,14 +10,29 @@ const BODY = {
       Takareidet:'M60.500 111L68.500 107C69.500 119 67.500 131 64.500 141L61 141ZM53 110L59 111.500L59.500 141H56C54.500 129 53 119 53 110Z',Pohkeet:'M57 145C62 142 67 147 66.500 155C66 163 64 169 61 172C57 167 55 155 57 145Z'}}
 };
 BODY.back.base=BODY.front.base;
-/** Käyttäjän omat kasvot (JPEG-osoite) hahmon päähän. Rajaus fcClip on sivulla kerran. */
-let FACE='';
-const faceImg=(x,y,rx,ry,g=0)=>`<g transform="translate(${x} ${y}) rotate(${g})"><image class="fc" href="${FACE}" x="${-rx}" y="${-ry}" width="${2*rx}" height="${2*ry}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fcClip)"/></g>`;
+/* Käyttäjän omat kasvot. FACE = tallennettu kuva, FCH = lihaskuvan sävyihin ja FCA = animaatiohahmon ihoon sovitettu kuva häivytetyin reunoin. */
+let FACE='',FCH='',FCA='';
+function blendFace(img){
+  const W=180,H=232,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=W;c.height=H;g.drawImage(img,0,0,W,H);
+  const src=g.getImageData(0,0,W,H).data,lum=(r,g,b)=>.3*r+.59*g+.11*b,L=[],mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  // ihon sävy: kirkkausjärjestyksessä keskimmäiset pisteet poskien ja nenän alueelta
+  for(let y=H*.4|0;y<H*.72;y+=2)for(let x=W*.28|0;x<W*.72;x+=2){const i=(y*W+x)*4;L.push([lum(src[i],src[i+1],src[i+2]),src[i],src[i+1],src[i+2]])}
+  L.sort((a,b)=>a[0]-b[0]);const M=L.slice(L.length*.45|0,L.length*.8|0),av=k=>Math.max(24,M.reduce((a,x)=>a+x[k],0)/M.length),skin=[av(1),av(2),av(3)],sl=lum(...skin);
+  const make=fn=>{const o=g.createImageData(W,H),d=o.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,u=(x/W-.5)*2,v=(y/H-.5)*2,r=Math.hypot(u,v),q=fn(src[i],src[i+1],src[i+2],u,v,r);d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255*q[3]}g.putImageData(o,0,0);return c.toDataURL('image/png')};
+  // liekin valo: tumma ruskea -> hiillos -> vaalea, valo tulee alhaalta rinnan hehkusta
+  const R=[[0,[22,11,9]],[.35,[66,31,22]],[.7,[150,76,46]],[1,[226,142,92]],[1.5,[255,208,160]]];
+  const ramp=t=>{t=Math.max(0,Math.min(1.5,t));let k=1;while(R[k][0]<t&&k<R.length-1)k++;const [a,A]=R[k-1],[b,B]=R[k];return A.map((z,i)=>mix(z,B[i],(t-a)/(b-a)))};
+  FCH=make((r,gg,b,u,v,q)=>{const t=lum(r,gg,b)/sl,li=1.02+.22*v-.36*q*q,z=ramp(t*li);return[mix(z[0],r*li*.8,.14),mix(z[1],gg*li*.6,.14),mix(z[2],b*li*.5,.14),1-ss(.7,.98,q)]});
+  // animaation iho #d9bfb2
+  const T=[217,191,178];
+  FCA=make((r,gg,b,u,v,q)=>{const l=lum(r,gg,b),e=ss(.45,.9,q);return[[r,0],[gg,1],[b,2]].map(([z,i])=>{const n=mix(l,z,.75-.55*e)*T[i]/mix(sl,skin[i],.75-.55*e);return Math.max(0,Math.min(255,(n-128)*1.08+128))}).concat(1-ss(.66,.94,q))});
+}
+const faceImg=(x,y,rx,ry,g=0,src=FCH)=>`<g transform="translate(${x} ${y}) rotate(${g})"><image class="fc" href="${src}" x="${-rx}" y="${-ry}" width="${2*rx}" height="${2*ry}" preserveAspectRatio="none"/></g>`;
 const muscleSide=m=>BODY.front.m[m]&&m!=='Epäkkäät'?'front':'back';
 /** lv: {lihas: 0..1}. crop rajaa pikkukuvan lihaksen kohdalle. */
 function body(side,lv,crop){
   const B=BODY[side],half=`<path d="${B.base}" fill="var(--b0)"/>`+Object.entries(B.m).map(([m,d])=>{const v=lv[m]||0;return`<path d="${d}" fill="${v?`color-mix(in srgb,var(--b2) ${Math.round(28+72*Math.min(1,v))}%,var(--b1))`:'var(--b1)'}"/>`}).join('');
-  return`<svg class="body" viewBox="${crop||'8 2 84 190'}" aria-hidden="true"><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="var(--b0)"/><g>${half}</g><g transform="matrix(-1 0 0 1 100 0)">${half}</g>${FACE&&!crop&&side==='front'?faceImg(50,15.5,9.5,12.3):''}</svg>`;
+  return`<svg class="body" viewBox="${crop||'8 2 84 190'}" aria-hidden="true"><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="var(--b0)"/><g>${half}</g><g transform="matrix(-1 0 0 1 100 0)">${half}</g>${FCH&&!crop&&side==='front'?faceImg(50,16,8.7,11.2):''}</svg>`;
 }
 const CROP={Rinta:'18 22 64 64',Selkä:'18 24 64 64',Olkapäät:'18 22 64 64',Hauikset:'16 28 68 68',Ojentajat:'16 28 68 68',Vatsa:'18 42 64 64',Epäkkäät:'18 16 64 64',Takaolkapäät:'18 22 64 64',Kyynärvarret:'10 44 80 80',Lähentäjät:'14 84 72 72',Alaselkä:'16 46 68 68',Etureidet:'14 84 72 72',Takareidet:'14 84 72 72',Pakarat:'16 68 68 68',Pohkeet:'16 122 68 68'};
 /** Liikkeen pikkukuva: päälihas punaisena, apulihakset haaleampina. */
@@ -36,9 +51,9 @@ function hot(lv,one){
     const P=on=>Object.entries(B.m).filter(([m])=>((lv[m]||0)/mx>.3)===on).map(([m,d])=>`<path d="${d}" fill="${col((lv[m]||0)/mx)}"/>`).join('');
     const two=x=>`<g>${x}</g><g transform="matrix(-1 0 0 1 100 0)">${x}</g>`;
     const G=(i,s)=>`<radialGradient id="${i}${n}" cx=".5" cy=".45" r=".7">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
-    return`<svg viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true"><defs>${G('hA',[[0,'#ffd27a'],[.45,'#ff8a3d'],[1,'#f0371c']])}${G('hB',[[0,'#ff9a55'],[1,'#c22e18']])}</defs><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="#2b1a16"/>${two(`<path d="${B.base}" fill="#2b1a16"/>`+P(false))}<g class="glow">${two(P(true))}</g>${FACE&&side==='front'?faceImg(50,15.5,9.5,12.3)+'<ellipse cx="50" cy="15.5" rx="9.5" ry="12.3" fill="none" stroke="#ff8a3d" stroke-width=".6"/>':''}</svg>`};
+    return`<svg viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true"><defs>${G('hA',[[0,'#ffd27a'],[.45,'#ff8a3d'],[1,'#f0371c']])}${G('hB',[[0,'#ff9a55'],[1,'#c22e18']])}</defs><path d="M45 20H55V28H45Z" fill="#2b1a16"/><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="#2b1a16"/>${two(`<path d="${B.base}" fill="#2b1a16"/>`+P(false))}<g class="glow">${two(P(true))}</g>${FCH&&side==='front'?faceImg(50,16,8.7,11.2):''}${one?'':`${!FACE&&side==='front'?'<path d="M50 12.5V19.5M46.5 16H53.5" stroke="#ff9a5c" stroke-width="1.1" stroke-linecap="round"/>':''}<ellipse class="fhit" data-a="faceS" cx="50" cy="15" rx="13" ry="15" fill="#0000"><title>Omat kasvot nukelle</title></ellipse>`}</svg>`};
   if(full)return`<div class="hot two2">${fig('front','8 2 84 190','xMidYMid meet')}${fig('back','8 2 84 190','xMidYMid meet')}</div>`;
-  return`<div class="hot">${fig(K[z]>F[z]?'back':'front',z?'14 84 72 72':one?FACE&&K[0]<=F[0]?'14 2 72 88':'14 22 72 68':'14 3 72 74',one?'xMidYMid slice':'xMidYMin slice')}</div>`;
+  return`<div class="hot">${fig(K[z]>F[z]?'back':'front',z?'14 84 72 72':one?FCH&&K[0]<=F[0]?'14 2 72 88':'14 22 72 68':'14 3 72 74',one?'xMidYMid slice':'xMidYMin slice')}</div>`;
 }
 /** Hehkuva rengas, v 0..1. */
 function ring(sz,w,v){

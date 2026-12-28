@@ -256,11 +256,11 @@ function frontSvg(an,o,w,act,q){
   M('Olkapäät',(d,z)=>blob(d.S,7,7,z))+M('Takaolkapäät',(d,z)=>blob(d.S,7,6,z))+M('Kyynärvarret',(d,z)=>seg(d.E,d.W,z,5.5,.15,.6))+top;
 }
 /* Omat kasvot: kuva pysyy sivulla koko ajan ja vain siirtyy, jotta se ei välky. Merkki jakaa ruudun pään taakse ja eteen jääviin osiin. */
-const fcAt=(p,g,w)=>FACE?(w?'</g>':'')+`<!--F${N(p[0])},${N(p[1])},${N(g)}-->`+(w?'<g>':''):'';
+const fcAt=(p,g,w)=>FCA?`<ellipse cx="${N(p[0])}" cy="${N(p[1])}" rx="11" ry="14" fill="var(--b0)" transform="rotate(${N(g)} ${N(p[0])} ${N(p[1])})"/>`+(w?'</g>':'')+`<!--F${N(p[0])},${N(p[1])},${N(g)}-->`+(w?'<g>':''):'';
 function putFrame(s,html){
   const m=html.match(/<!--F([^>]*?)-->/);
   if(!m){s.innerHTML=html;return}
-  if(s.children.length!==3||!s.children[1].dataset.fc)s.innerHTML=`<g></g><g data-fc="1">${faceImg(0,0,12,15.5)}</g><g></g>`;
+  if(s.children.length!==3||!s.children[1].dataset.fc)s.innerHTML=`<g></g><g data-fc="1">${faceImg(0,0,11,14,0,FCA)}</g><g></g>`;
   const [x,y,g]=m[1].split(','),c=s.children;
   c[0].innerHTML=html.slice(0,m.index);c[1].setAttribute('transform',`translate(${x} ${y}) rotate(${g})`);c[2].innerHTML=html.slice(m.index+m[0].length);
 }
@@ -272,7 +272,7 @@ const TK={play:null,slow:false,pos:{},last:0,raf:0,find:null};
 const TOP={squat:0,smsq:0,fsq:2,gob:2,kbsq:2,bwsq:2,hack:13,legp:56,pcalf:56,dlun:9,blun:0,bwlun:9,bss:10,step:-28,lege:36,legc:36,llegc:69,dlegc:63,ghr:16,slide:115,dl:2,rdl:2,drdl:2,smrdl:2,gm:0,kbsw:2,cpt:2,slegb:2,hipt:85,dhip:97,hipm:97,bridge:90,bext:48,super:128,ytw:127,lowm:44,bird:96,bp:40,dbp:53,smbp:40,floor:100,chp:44,ibp:24,idbp:37,smi:24,dip:-11,adip:-11,push:93,diam:93,dpush:107,pike:74,ohp:-36,dshp:-28,kbp:-36,shp:14,smsh:2,brow:51,ddrow:51,drow:62,csrow:62,crow:60,mrow:44,carow:9,irow:67,brw:80,towel:123,pull:-31,chin:-31,apull:-31,latp:-36,sapd:-29,dpo:51,face:2,curl:2,dcurl:2,ham:2,ccurl:2,bcurl:2,icurl:64,mcurl:45,skull:39,tpd:-33,otri:-27,dtri:-31,mtri:44,wrc:49,cwrc:49,sqz:2,hang:-29,scalf:-18,smcalf:-18,dcalf:-18,bwcalf:-18,secalf:42,crm:44,ccr:-29,crun:107,legr:-29,dead:96,plank:129,splank:83,cope:82,wheel:89,pallof:2,lat:5,mlat:23,blat:5,clat:5,dfly:4,cfly:-6,pec:23,rpec:23,rfly:62,bface:5,dshr:2,bshr:2,sshr:-3,abdm:23,addm:23,cadd:5,sumo:5,twist:62,sq:0,ezc:2,bskull:39};
 const topOf=an=>an._y??(an._y=TOP[Object.keys(AN).find(k=>AN[k]===an)]??-36);
 function animHtml(e,mini){
-  const an=animOf(e),y=topOf(an)-(FACE?5:0);
+  const an=animOf(e),y=topOf(an)-(FCA?4:0);
   return`<div class="tk ${mini?'mini-tk':''}"><svg data-tk="${h2(e.id)}" viewBox="0 ${N(y)} 240 ${N(186-y)}" role="img" aria-label="Animaatio: ${h2(e.name)}">${stage(frameSvg(an,0,PAT[e.p]?.[1]||{},.75))}</svg>${an.top?'<small>Kuvattu ylhäältä</small>':''}${mini?'':`<div class="tkb"><b data-tkp></b><button data-a="tkSlow" aria-pressed="${TK.slow}">Hidasta</button><button data-a="tkPlay">${TK.play===false?'Toista':'Pysäytä'}</button></div>`}</div>`;
 }
 function animKick(find){
