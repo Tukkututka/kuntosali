@@ -6,8 +6,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#19378f",
- "theme_color": "#19378f",
+ "background_color": "#120b0a",
+ "theme_color": "#120b0a",
  "description": "Saliohjelmat, painojen kirjaus ja kehityksen seuranta.",
  "icons": [
   {

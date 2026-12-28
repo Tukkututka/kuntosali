@@ -217,7 +217,7 @@ function pic(e,k){
     b=`<rect x="-5" y="71" width="110" height="10" fill="#d9d9d5" ${st}/><rect x="100" y="60" width="13" height="32" rx="2" fill="#a9a9a5" ${st}/><rect x="113" y="67" width="${Math.max(200,o.reduce((a,p)=>a+p[2]+1,0)+40)}" height="18" rx="2" fill="#eeeeea" ${st}/>`;
     o.slice(0,10).forEach(p=>{b+=`<rect x="${x}" y="${76-p[3]/2}" width="${p[2]}" height="${p[3]}" rx="4" fill="${p[1]}" ${st}/><rect x="${x+3.5}" y="${76-p[3]/2+7}" width="3" height="${p[3]-14}" rx="1.5" fill="#fff" opacity=".45"/>`;
       if(p[2]>15)b+=`<text transform="translate(${x+p[2]/2+3},${76}) rotate(-90)" text-anchor="middle" dy="2" font-size="14" font-weight="700" fill="${p[0]===15?'#151515':'#fff'}">${p[0]}</text>`;x+=p[2]+1});
-    b+=`<rect x="${x+2}" y="62" width="9" height="28" rx="2" fill="#151515"/>`;
+    b+=`<rect x="${x+2}" y="62" width="9" height="28" rx="2" fill="#c9b3a8"/>`;
   }else if(e.k==='db'||e.k==='d1'){
     const z=Math.min(1,.55+(k||8)/70),H=112*z,W=54*z;
     b=`<rect x="110" y="66" width="140" height="20" rx="8" fill="#d9d9d5" ${st}/>`+[0,1].map(i=>{const X=i?236:124-W;return`<path d="M${X} ${76-H/2+14}l12-14h${W-24}l12 14v${H-28}l-12 14h${24-W}l-12-14z" fill="#2b2b2a" ${st}/><rect x="${X+6}" y="${76-H/2+18}" width="4" height="${H-36}" rx="2" fill="#fff" opacity=".3"/><text x="${X+W/2+3}" y="83" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${k!=null?f(k):''}</text>`}).join('');
@@ -227,7 +227,7 @@ function pic(e,k){
     for(let i=0;i<n;i++){const y=(i<pin?8:20)+i*14;b+=`<rect x="98" y="${y}" width="164" height="13" rx="2" fill="${i<pin?'#2b2b2a':'#8b8b86'}" ${st}/><circle cx="180" cy="${y+6.5}" r="2.6" fill="#ffc800"/>`}
     const y=14.5+(pin-1)*14;b+=`<path d="M180 ${y}H292" stroke="#d5261e" stroke-width="6" stroke-linecap="round"/><circle cx="296" cy="${y}" r="9" fill="#d5261e" ${st}/>`;
   }else b=`<path d="M40 150V22H320V150" fill="none" stroke="#151515" stroke-width="15" stroke-linejoin="round"/><path d="M40 150V22H320V150" fill="none" stroke="#a9a9a5" stroke-width="10" stroke-linejoin="round"/><path d="M118 22h46M196 22h46" stroke="#2b2b2a" stroke-width="15"/>`;
-  return`<svg viewBox="0 0 360 152" aria-hidden="true" font-family="Barlow Semi Condensed,sans-serif">${b}</svg>`;
+  return`<svg viewBox="0 0 360 152" aria-hidden="true" font-family="Sora,sans-serif">${b}</svg>`;
 }
 const IC={ravinto:'M3.500 11.500h17a8.500 8 0 0 1-17 0zM8.500 20h7M9 4.500c-1 1.500 1 2 0 3.500M14 4.500c-1 1.500 1 2 0 3.500',tanaan:'M3 12h3M18 12h3M6 7v10M9 5v14M15 5v14M18 7v10M9 12h6',ohjelma:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',kehitys:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',asetukset:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'};
 const ico=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -259,7 +259,7 @@ const opt=(a,x,on,b,s)=>`<button class="opt" data-a="${a}" data-x="${x}" aria-pr
 function vStart(){
   O=O||{goal:'lihas',level:0,days:3,pre:'full',equip:PRESET.full[1]};
   const r=rank(O),b=r[0],me=O.pick?PROGS.find(p=>p.id===O.pick):b;
-  return`<div class="hero start"><div class="in"><div><h1>Mitä haet salilta?</h1><p>Kerro tavoitteesi, niin saat sopivan ohjelman.</p></div>${body('front',heat(Object.fromEntries(MUS.map(k=>[k,12]))))}</div></div><div class="in">${instBox()}
+  return`<div class="hero start"><div class="in"><h1>Mitä haet salilta?</h1><p>Kerro tavoitteesi, niin saat sopivan ohjelman.</p></div>${hot(Object.fromEntries(MUS.map(k=>[k,1])),1)}</div><div class="in">${instBox()}
   <section><h2>Tavoite</h2><div class="opts">${Object.entries(GOALS).map(([k,g])=>opt('oGoal',k,O.goal===k,g[0],g[1])).join('')}</div>
   <h2>Salipäiviä viikossa</h2><div class="seg">${[2,3,4,5,6].map(n=>`<button data-a="oDays" data-x="${n}" aria-pressed="${O.days===n}">${n}</button>`).join('')}</div>
   <h2>Salikokemus</h2><div class="opts">${LVL.map((l,i)=>opt('oLvl',i,O.level===i,l)).join('')}</div>
@@ -291,13 +291,14 @@ function vToday(){
   const xs=resolve(D),sg=xs.map(suggest),f0=xs.findIndex(s=>!s.miss),e0=f0>=0?ex(xs[f0].e):null,k0=f0>=0?sg[f0].k:null;
   const mon=monday(Date.now()),wks=works().filter(w=>w.start>=+mon),big=k0&&e0.k!=='t'?f(k0):null;
   const dn=works().find(w=>+day0(w.start)===+day0(Date.now()));
-  return`<div class="hero day"><div class="in"><button class="pgb" data-a="progs">${h(pr.name)}<u>Vaihda ohjelma</u></button>
-  ${dn&&!a?`<p class="dn">${CK}<span>${h(dn.dayName)} tehty tänään</span></p>`:''}<div class="hd"><div>${selDay===nx&&!a?'<span class="eb">Seuraava treeni</span>':''}<h1>${h(dayNm(D.n))}</h1><div class="stats"><div><b>${xs.length}</b><span>liikettä</span></div><div><b>${mins(xs)}</b><span>minuuttia</span></div></div></div>${figs(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}</div>
+  return`<div class="hero day">${hot(sets7(xs.filter(s=>!s.miss).map(s=>[s.e,s.s]),4))}<div class="in tpills"><button class="pgb" data-a="progs" aria-label="Vaihda ohjelma, nyt ${h(pr.name)}">${h(pr.name)}</button><span class="pill">${wks.length} / ${p.days} viikolla</span></div></div>
+  <div class="sheet"><div class="in">
+  ${dn&&!a?`<p class="dn">${CK}<span>${h(dn.dayName)} tehty tänään</span></p>`:selDay===nx&&!a?'<span class="eb">Seuraava treeni</span>':''}<h1>${h(dayNm(D.n))}</h1><p class="sub">${xs.length} liikettä, ${mins(xs)} minuuttia</p>
+  <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<div class="fx two"><button class="alt" data-a="doneT">Merkitse tehdyksi</button><button class="alt" data-a="swapT">Vaihda treeni</button></div>'}
   ${e0?`<div class="first"><div><span>Ensimmäinen liike</span><b>${h(e0.name)}</b>${big?`<span>${e0.k==='bb'?plTxt(k0):e0.k==='db'?'Kummassakin kädessä':e0.k==='bw'?'Lisäpainoa':''}</span>`:`<span>${k0===0?'Oma paino riittää':'Valitset painon treenissä'}</span>`}</div><strong>${big?big+' kg':tg2(xs[f0],sg[f0])}</strong></div>`:''}
-  <button class="p go" data-a="${a?'resume':'start'}">${a?'Jatka: '+h(a.dayName):'Aloita treeni'}</button>${a?'':'<div class="fx two"><button class="alt" data-a="doneT">Merkitse tehdyksi</button><button class="alt" data-a="swapT">Vaihda treeni</button></div>'}</div></div>
-  <div class="in">${mealCard()}${trackCard(ds,nx,wks,mon)}
+  ${mealCard()}${trackCard(ds,nx,wks,mon)}
   <section class="tight"><h2>${h(dayNm(D.n))}, liikkeet</h2>${xs.map((s,i)=>exRow(s,selDay,tg2(s,sg[i]),kgL(ex(s.e),sg[i].k))).join('')}${coreBtn()}</section>
-  ${bkNote()}</div>`;
+  ${bkNote()}</div></div>`;
 }
 function exRow(s,di,t,sub,all){
   return`<button class="row ex-r" data-a="slot" data-x="${di}:${s.i}">${thumb(ex(s.e).p)}<span class="nm"><b>${h(ex(s.e).name)}</b>${s.miss?'<span class="sw">Ei sopivaa välinettä. Valitse liike itse.</span>':s.from?`<span class="sw">Vaihdettu, oli ${h(ex(s.from).name)}</span>`:`<small>${h(musOf(s.e))}</small>`}${s.nt&&(all||s.nt.startsWith('Super'))?`<small>${h(s.nt)}</small>`:''}</span><span class="num">${t}<small>${sub==='–'?'':sub}</small></span></button>`;
@@ -411,22 +412,22 @@ const gTxt=x=>x.q1?'':gr(x.g)+' g';
 function vFood(){
   const L=dayL(fOff),t=sumOf(L),G=P().nut,gk=dayG(fOff),left=G?gk-t[0]:0;
   const name=fOff===0?'Tänään':fOff===-1?'Eilen':dstr(addD(Date.now(),fOff),{weekday:'long',day:'numeric',month:'numeric'});
-  return`<div class="hero"><div class="in"><div class="dnav"><button data-a="fDay" data-x="-1" aria-label="Edellinen päivä">‹</button><h1>${h(name[0].toUpperCase()+name.slice(1))}</h1><button data-a="fDay" data-x="1" aria-label="Seuraava päivä" ${fOff>=0?'disabled':''}>›</button></div></div></div><div class="in">
-  <section class="nsum"><div class="top"><div><b class="big">${kc(t[0])}</b> kcal${G?`<p>${left>=0?(fOff?`${kc(left)} alle tavoitteen`:`Jäljellä ${kc(left)}`):`${kc(-left)} yli tavoitteen`}, tavoite ${kc(gk)}</p>`:'<p>Syöty tänä päivänä</p>'}</div><button data-a="fGoal">${G?'Tavoite':'Aseta tavoite'}</button></div>
-  ${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/gk*100)}%"></i></div>`:''}
-  <div class="mac">${MAC.map((m,i)=>{const g=G&&[G.p,G.c,G.f][i];return`<div><span>${m}</span><b>${kc(t[i+1])}${g?`<small> / ${g}</small>`:''} g</b>${g?`<div class="pbar"><i style="width:${Math.min(100,t[i+1]/g*100)}%"></i></div>`:''}</div>`}).join('')}</div></section>
+  return`<div class="hero food"><div class="in"><div class="dnav"><button data-a="fDay" data-x="-1" aria-label="Edellinen päivä">‹</button><h1>${h(name[0].toUpperCase()+name.slice(1))}</h1><button data-a="fDay" data-x="1" aria-label="Seuraava päivä" ${fOff>=0?'disabled':''}>›</button></div>
+  <div class="rw">${ring(240,24,G?t[0]/gk:0)}<div><b class="big">${kc(t[0])}</b><p>${G?left>=0?(fOff?`kcal, ${kc(left)} alle tavoitteen`:`kcal, jäljellä ${kc(left)}`):`kcal, ${kc(-left)} yli tavoitteen`:'kcal syöty'}</p></div></div>
+  <button class="pill" data-a="fGoal">${G?`Tavoite ${kc(gk)} kcal`:'Aseta tavoite'}</button></div></div><div class="sheet"><div class="in">
+  <div class="nsum"><div class="mac">${MAC.map((m,i)=>{const g=G&&[G.p,G.c,G.f][i];return`<div><span>${m}</span><b>${kc(t[i+1])}${g?`<small> / ${g}</small>`:''} g</b>${g?`<div class="pbar"><i style="width:${Math.min(100,t[i+1]/g*100)}%"></i></div>`:''}</div>`}).join('')}</div></div>
   ${est?`<button class="p w shot" data-a="fEst">${ico('M4 8h3l1.500-2.500h7L17 8h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z')}${est.img?'Arvioi ateria kuvasta':'Arvioi ateria kuvauksesta'}</button>`:''}
   ${MEALS.map((m,i)=>{const l=L.map((x,j)=>[x,j]).filter(x=>x[0].m===i),y=!l.length&&dayL(fOff-1).some(x=>x.m===i);return`<section class="meal"><div class="top"><h2>${m}</h2>${l.length?`<span class="num">${kc(sumOf(l.map(x=>x[0]))[0])} kcal</span>`:''}</div>
   ${l.map(([x,j])=>`<button class="row" data-a="fItem" data-x="${j}"><span class="nm"><b>${h(x.n)}</b><small>${[gTxt(x),'proteiinia '+gr(totOf(x)[1])+' g'].filter(Boolean).join(', ')}</small></span><span class="num">${kc(totOf(x)[0])}</span></button>`).join('')}
   <div class="fx" style="margin-top:${l.length?12:0}px"><button data-a="fAdd" data-x="${i}">Lisää</button>${y?`<button data-a="fCopy" data-x="${i}">Sama kuin edellisenä päivänä</button>`:''}</div></section>`}).join('')}
   ${weekCard()}${bodyCard()}
-  <p class="m src">Ravintoarvot: Terveyden ja hyvinvoinnin laitos, <a href="https://fineli.fi" target="_blank" rel="noopener">Fineli</a>, versio 18, <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" target="_blank" rel="noopener">CC BY 4.0</a>. Arvot on pyöristetty.</p></div>`;
+  <p class="m src">Ravintoarvot: Terveyden ja hyvinvoinnin laitos, <a href="https://fineli.fi" target="_blank" rel="noopener">Fineli</a>, versio 18, <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" target="_blank" rel="noopener">CC BY 4.0</a>. Arvot on pyöristetty.</p></div></div>`;
 }
 /** Etusivun kortti: päivän kalorit ja suora kirjaus jokaiselle aterialle. */
 function mealCard(){
   const L=dayL(0),t=sumOf(L),G=P().nut;
   return`<section class="mcard"><div class="top"><h2>Ateriat tänään</h2><button data-a="tab" data-x="ravinto">Näytä kaikki</button></div>
-  <p><b>${kc(t[0])}${G?` / ${kc(G.k)}`:''} kcal</b>, proteiinia ${kc(t[1])}${G?.p?` / ${G.p}`:''} g${G?`. ${t[0]>G.k?kc(t[0]-G.k)+' kcal yli tavoitteen':'Jäljellä '+kc(G.k-t[0])+' kcal'}`:''}</p>${G?`<div class="pbar"><i style="width:${Math.min(100,t[0]/G.k*100)}%"></i></div>`:''}
+  <div class="mr">${ring(64,9,G?t[0]/G.k:0)}<p><b>${kc(t[0])}${G?` / ${kc(G.k)}`:''} kcal</b><span>${G?(t[0]>G.k?kc(t[0]-G.k)+' yli tavoitteen':'Jäljellä '+kc(G.k-t[0]))+', p':'P'}roteiinia ${kc(t[1])}${G?.p?` / ${G.p}`:''} g</span></p></div>
   <div class="mq">${MEALS.map((m,i)=>{const k=sumOf(L.filter(x=>x.m===i))[0];return`<button data-a="fAdd" data-x="${i}" aria-label="Lisää: ${m}"><span><b>${m}</b><small>${k?kc(k)+' kcal':'Lisää ruoka'}</small></span><i aria-hidden="true">+</i></button>`}).join('')}</div>
   ${est?`<button class="w" style="margin-top:8px" data-a="fEst">${est.img?'Arvioi ateria kuvasta':'Arvioi ateria kuvauksesta'}</button>`:''}</section>`;
 }
@@ -564,16 +565,37 @@ function tipHtml(x,i,e,ni){
   const g=easy===(e.k!=='as')?1:-1;
   return`<div class="tip"><span>${easy?`${l.r} toistoa on yli tavoitteen. Paino voi olla liian kevyt.`:`${l.r} toistoa jäi alle tavoitteen ${x.lo}. Paino voi olla liian raskas.`}</span><button data-a="kst" data-x="${i}:${g}">${g>0?'Lisää':'Vähennä'} ${f(st)} kg</button></div>`;
 }
+/* Painoasteikko: viivojen väli on liikkeen painon nousu. Vetäminen muuttaa kaikkia tekemättömiä sarjoja kuten + ja −. */
+const RW=17,rulK=(e,k)=>k??(e.k==='bb'?P().bar??20:0);
+function ruler(k,st,dx=0){
+  const ev=[1.25,2.5,5].includes(st)?4:5,on=Math.abs(k/st-Math.round(k/st))<.01;let o='';
+  for(let i=-12;i<=12;i++){const v=k+i*st;if(v<-.001)continue;const M=on?Math.round(v/st)%ev===0:i%ev===0,x=170+i*RW+dx;
+    o+=`<rect x="${x-1.5}" y="${M?14:24}" width="3" height="${M?26:16}" rx="1.5" fill="#8d6152"/>${M?`<text x="${x}" y="58" text-anchor="middle">${f(v)}</text>`:''}`}
+  return`<svg viewBox="0 0 340 62">${o}<rect x="168" y="0" width="4" height="40" rx="2" fill="#ffc06a"/></svg>`;
+}
+let rl=null;
+document.addEventListener('pointerdown',ev=>{const el=ev.target.closest?.('.rul');if(!el||!ev.isPrimary)return;
+  document.activeElement?.blur?.();
+  const i=+el.dataset.i,j=+el.dataset.j,X=S.docs.active?.ex[i];if(!X)return;
+  const k=rulK(ex(X.e),X.sets[j].k);rl={i,j,id:ev.pointerId,st:+el.dataset.st,k,v:k,x:ev.clientX,s:340/el.clientWidth};try{el.setPointerCapture(ev.pointerId)}catch(_){}});
+document.addEventListener('pointermove',ev=>{if(!rl||ev.pointerId!==rl.id)return;
+  const el=document.querySelector('.rul'),inp=$(`k-${rl.i}-${rl.j}`);if(!el||!inp){rl=null;return}
+  const d=(ev.clientX-rl.x)*rl.s,n=Math.max(Math.ceil(-rl.k/rl.st),Math.round(-d/RW));rl.v=Math.max(0,rl.k+n*rl.st);
+  const r=Math.max(-RW/2,Math.min(RW/2,d+n*RW));el.innerHTML=ruler(rl.v,rl.st,r);inp.value=f(rl.v)});
+document.addEventListener('pointerup',ev=>{if(!rl||ev.pointerId!==rl.id)return;const q=rl;rl=null;if(q.v===q.k){render();return}act(a=>a.ex[q.i].sets.forEach(s=>{if(!s.d)s.k=q.v}))});
+document.addEventListener('pointercancel',ev=>{if(rl&&ev.pointerId===rl.id){rl=null;render()}});
 function exCard(x,i){
   const e=ex(x.e),ni=x.sets.findIndex(s=>!s.d),nx=x.sets[ni]||x.sets[x.sets.length-1],all=x.sets.length&&ni<0,ti=e.k==='t';
   const last=hist(x.e).find(q=>q.w.id!==S.docs.active.editId);
-  return`<article class="ex" id="ex-${i}"><header><div class="nm"><h3>${h(e.name)}</h3><span class="m">${tg2({sch:x.sch,e:x.e},x)}, lepo ${x.r} s</span></div><button data-a="techS" data-x="${h(x.e)}">Ohje</button></header><button class="tkbtn" data-a="techS" data-x="${h(x.e)}" aria-label="Näytä tekniikka: ${h(e.name)}">${animHtml(e,1)}</button>
-  ${e.k==='bb'&&nx&&nx.k!=null&&!all?`<div class="rackp">${pic(e,nx.k)}<p>${plTxt(nx.k)}</p></div>`:''}
+  return`<article class="ex" id="ex-${i}"><header><div class="nm"><h3>${h(e.name)}</h3><span class="m">${tg2({sch:x.sch,e:x.e},x)}, lepo ${x.r} s</span></div><button data-a="techS" data-x="${h(x.e)}">Ohje</button></header><div class="stage">${hot(PAT[e.p]?.[1]||{},1)}<button class="tkbtn" data-a="techS" data-x="${h(x.e)}" aria-label="Näytä tekniikka: ${h(e.name)}">${animHtml(e,1)}</button></div>
   <p class="why">${chip(e,x.up)}${h(x.why)}${last?` <span class="m">${dstr(last.w.start,{day:'numeric',month:'numeric'})}: ${setsT(e,last.sets)}</span>`:''}${x.nt&&!x.nt.startsWith('Lis')?' '+h(x.nt)+'.':''}</p>
-  <div class="set h"><span></span><span>${ti?'':e.k==='as'?'Avustus kg':e.k==='bw'?'Lisäpaino kg':e.k==='db'?'kg / käsi':'kg'}</span><span>${ti?'Sekunnit':'Toistot'}</span><span></span></div>
-  ${x.sets.map((s,j)=>{const am=amr(x.sch)&&j===x.sets.length-1;return`<div class="set ${s.d?'d':j===ni?'cur':''}"><b>${j+1}</b>${ti?'<span></span>':`<input id="k-${i}-${j}" data-k="${i}:${j}" inputmode="decimal" autocomplete="off" aria-label="Sarja ${j+1}, paino" value="${s.k==null?'':f(s.k)}">`}<input id="r-${i}-${j}" data-r="${i}:${j}" inputmode="numeric" autocomplete="off" aria-label="Sarja ${j+1}, ${ti?'sekunnit':'toistot'}" value="${s.r??''}" placeholder="${am?x.lo+'+':x.hi}"><button class="ck" data-a="ck" data-x="${i}:${j}" aria-pressed="${s.d}" aria-label="Sarja ${j+1} tehty">${CK}</button></div>`}).join('')}
- ${tipHtml(x,i,e,ni)}${works().length||all?'':`<p class="m" style="margin:8px 0">Harmaa luku on tavoite. Jos toistoja tuli eri määrä, korjaa luku ennen kuin painat ✓.</p>`}
-  ${all||a0()?'':`<div class="fx"><button data-a="rst" data-x="${i}:-1">−1 ${ti?'s':'toisto'}</button><button data-a="rst" data-x="${i}:1">+1 ${ti?'s':'toisto'}</button></div>`}<div class="fx" style="margin-top:8px">${ti||!step(e)?'':`<button data-a="kst" data-x="${i}:-1">−${f(step(e))} kg</button><button data-a="kst" data-x="${i}:1">+${f(step(e))} kg</button>`}</div><div class="fx" style="margin-top:8px"><button data-a="addSet" data-x="${i}">Lisää sarja</button><button data-a="sMenu" data-x="${i}">Vaihda liike</button></div></article>`;
+  ${x.sets.map((s,j)=>{const am=amr(x.sch)&&j===x.sets.length-1,cu=j===ni&&!a0(),st=step(e),K=`<input id="k-${i}-${j}" data-k="${i}:${j}" inputmode="decimal" autocomplete="off" aria-label="Sarja ${j+1}, ${e.k==='as'?'avustus':'paino'} kg" value="${s.k==null?'':f(s.k)}" placeholder="–">`,R=`<input id="r-${i}-${j}" data-r="${i}:${j}" inputmode="numeric" autocomplete="off" aria-label="Sarja ${j+1}, ${ti?'sekunnit':'toistot'}" value="${s.r??''}" placeholder="${am?x.lo+'+':x.hi}">`;
+    if(!cu)return`<div class="set ${s.d?'d':''}"><b>${j+1}</b>${ti?'<span></span><i></i>':K+'<i>kg ×</i>'}${R}<button class="ck" data-a="ck" data-x="${i}:${j}" aria-pressed="${s.d}" aria-label="Sarja ${j+1} tehty">${CK}</button></div>`;
+    const b=s.r??(am?x.lo:x.hi),u=ti?5:1;
+    return`<div class="set cur"><b>Sarja ${j+1} / ${x.sets.length}</b>${ti?'':`<div class="kg">${st?`<button data-a="kst" data-x="${i}:-1" aria-label="Vähennä ${f(st)} kg">−${f(st)}</button>`:'<span></span>'}${K}${st?`<button data-a="kst" data-x="${i}:1" aria-label="Lisää ${f(st)} kg">+${f(st)}</button>`:'<span></span>'}</div><small>${e.k==='as'?'Avustus, kg':e.k==='bw'?'Lisäpaino, kg':e.k==='db'?'kg kummassakin kädessä':'kg'}</small>${st?`<div class="rul" data-i="${i}" data-j="${j}" data-st="${st}" aria-hidden="true">${ruler(rulK(e,s.k),st)}</div>`:''}${e.k==='bb'&&s.k!=null?`<div class="rackp">${pic(e,s.k)}<p>${plTxt(s.k)}</p></div>`:''}`}
+    <div class="rp">${[-2,-1,0,1,2].map(g=>g?b+g*u>0?`<button data-a="rst" data-x="${i}:${g*u}" aria-label="${b+g*u} ${ti?'sekuntia':'toistoa'}">${b+g*u}</button>`:'<span></span>':R).join('')}</div><small>${ti?'Sekunnit':'Toistot'}</small><button class="ck go" data-a="ck" data-x="${i}:${j}" aria-pressed="false">Sarja ${j+1} tehty</button></div>`}).join('')}
+ ${tipHtml(x,i,e,ni)}${works().length||all?'':`<p class="m" style="margin:8px 0">Jos toistoja tuli eri määrä kuin tavoite, valitse oikea luku ennen kuin merkitset sarjan tehdyksi.</p>`}
+  <div class="fx" style="margin-top:8px"><button data-a="addSet" data-x="${i}">Lisää sarja</button><button data-a="sMenu" data-x="${i}">Vaihda liike</button></div></article>`;
 }
 const act=(fn,re=true)=>{const a=clone(S.docs.active);fn(a);a.at=Date.now();put('active',a);if(re){const y=scrollY;render();scrollTo(0,y)}};
 /* Lepoajastin */

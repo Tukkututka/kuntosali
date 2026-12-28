@@ -22,3 +22,23 @@ function thumb(pat){
   const w=PAT[pat]?.[1]||{},main=Object.keys(w).sort((a,b)=>w[b]-w[a])[0]||'Vatsa';
   return`<span class="th">${body(muscleSide(main),w,CROP[main])}</span>`;
 }
+
+/** Iso hehkuva lihaskuva. lv: {lihas: kuorma}. one: aina yksi kuva, muuten koko kehon päivä näkyy edestä ja takaa. */
+const LOW=['Etureidet','Takareidet','Pakarat','Pohkeet','Lähentäjät'];
+let hotN=0;
+function hot(lv,one){
+  const mx=Math.max(...Object.values(lv),0)||1,sum=(s,lo)=>Object.keys(BODY[s].m).reduce((a,m)=>a+(LOW.includes(m)===lo?lv[m]||0:0),0);
+  const F=[sum('front',false),sum('front',true)],K=[sum('back',false),sum('back',true)],up=F[0]+K[0],lo=F[1]+K[1],full=!one&&Math.min(up,lo)>(up+lo)*.25,z=lo>up?1:0;
+  const fig=(side,box,fit)=>{const n=++hotN,B=BODY[side],col=v=>v>.62?`url(#hA${n})`:v>.3?`url(#hB${n})`:v>.08?'#8a3a22':'#46291f';
+    const P=on=>Object.entries(B.m).filter(([m])=>((lv[m]||0)/mx>.3)===on).map(([m,d])=>`<path d="${d}" fill="${col((lv[m]||0)/mx)}"/>`).join('');
+    const two=x=>`<g>${x}</g><g transform="matrix(-1 0 0 1 100 0)">${x}</g>`;
+    const G=(i,s)=>`<radialGradient id="${i}${n}" cx=".5" cy=".45" r=".7">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
+    return`<svg viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true"><defs>${G('hA',[[0,'#ffd27a'],[.45,'#ff8a3d'],[1,'#f0371c']])}${G('hB',[[0,'#ff9a55'],[1,'#c22e18']])}</defs><ellipse cx="50" cy="16" rx="8.500" ry="11" fill="#2b1a16"/>${two(`<path d="${B.base}" fill="#2b1a16"/>`+P(false))}<g class="glow">${two(P(true))}</g></svg>`};
+  if(full)return`<div class="hot two2">${fig('front','8 2 84 190','xMidYMid meet')}${fig('back','8 2 84 190','xMidYMid meet')}</div>`;
+  return`<div class="hot">${fig(K[z]>F[z]?'back':'front',z?'14 84 72 72':one?'14 22 72 68':'14 3 72 74',one?'xMidYMid slice':'xMidYMin slice')}</div>`;
+}
+/** Hehkuva rengas, v 0..1. */
+function ring(sz,w,v){
+  const n=++hotN,r=(sz-w)/2,c=2*Math.PI*r,q=`cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke-width="${w}"`;
+  return`<svg class="ring" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="hR${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#ff4a26"/></linearGradient></defs><circle ${q} stroke="#4a2c24"/>${v>0?`<circle ${q} class="glow" stroke="url(#hR${n})" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,v)).toFixed(1)} ${(c+1).toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`:''}</svg>`;
+}
